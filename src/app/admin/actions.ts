@@ -1,0 +1,879 @@
+"use server";
+
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import bcrypt from "bcryptjs";
+import { mkdir, writeFile, unlink } from "node:fs/promises";
+import path from "node:path";
+import { db } from "@/lib/db";
+import {
+  SESSION_COOKIE,
+  createSessionToken,
+  requireSession,
+  sessionCookieOptions,
+  getSession,
+} from "@/lib/auth";
+import { getContent, aboutContentDefaults, homeContentDefaults } from "@/lib/queries";
+import { parseGallery } from "@/lib/images";
+import { profileDefaults, settingsDefaults } from "@/lib/profile";
+import { isLabKey, LAB_CATEGORIES } from "@/lib/lab";
+
+function refresh() {
+  revalidatePath("/", "layout");
+}
+
+async function logActivity(action: string, entity = "", detail = "") {
+  const session = await getSession().catch(() => null);
+  await db.activityLog
+    .create({
+      data: { action, entity, detail, adminEmail: session?.email ?? "unknown" },
+    })
+    .catch(() => undefined);
+}
+
+function text(data: FormData, key: string) {
+  return String(data.get(key) ?? "").trim();
+}
+
+function listFrom(data: FormData, key: string) {
+  return text(data, key)
+    .split("\n")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
+
+const PROJECT_IMAGE_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+  "image/svg+xml",
+]);
+
+/**
+ * Writes an uploaded project image to /public/uploads, records it in the media
+ * library and returns its public path (or null when the file is unusable).
+ */
+async function writeProjectImage(entry: FormDataEntryValue | null): Promise<string | null> {
+  if (!(entry instanceof File) || entry.size === 0) return null;
+  if (!PROJECT_IMAGE_TYPES.has(entry.type)) return null;
+  if (entry.size > 6 * 1024 * 1024) return null;
+
+  const safeName = entry.name.replace(/[^a-zA-Z0-9._-]/g, "-").toLowerCase() || "image";
+  const filename = `${Date.now()}-${safeName}`;
+  const dir = path.join(process.cwd(), "public", "uploads");
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, filename), Buffer.from(await entry.arrayBuffer()));
+
+  const url = `/uploads/${filename}`;
+  await db.mediaAsset
+    .create({ data: { filename, url, size: entry.size, mime: entry.type } })
+    .catch(() => undefined);
+
+  return url;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  AUTH                                                                      */
+/* -------------------------------------------------------------------------- */
+
+export type LoginState = { error?: string };
+
+export async function loginAction(
+  _prev: LoginState,
+  formData: FormData,
+): Promise<LoginState> {
+  const email = text(formData, "email").toLowerCase();
+  const password = String(formData.get("password") ?? "");
+
+  if (!email || !password) {
+    return { error: "Enter your email and password." };
+  }
+
+  const admin = await db.admin.findUnique({ where: { email } }).catch(() => null);
+  if (!admin) return { error: "Those credentials do not match an admin account." };
+
+  const valid = await bcrypt.compare(password, admin.passwordHash);
+  if (!valid) return { error: "Those credentials do not match an admin account." };
+
+  const token = await createSessionToken({
+    sub: admin.id,
+    email: admin.email,
+    name: admin.name,
+  });
+
+  const store = await cookies();
+  store.set(SESSION_COOKIE, token, sessionCookieOptions);
+
+  await db.admin
+    .update({ where: { id: admin.id }, data: { lastLoginAt: new Date() } })
+    .catch(() => undefined);
+
+  redirect("/admin");
+}
+
+export async function logoutAction() {
+  const store = await cookies();
+  store.delete(SESSION_COOKIE);
+  redirect("/admin/login");
+}
+
+/* -------------------------------------------------------------------------- */
+/*  PROJECTS                                                                  */
+/* -------------------------------------------------------------------------- */
+
+export async function saveProjectAction(formData: FormData) {
+  await requireSession();
+
+  const id = text(formData, "id");
+  const title = text(formData, "title");
+  if (!title) return;
+
+  const slug = slugify(text(formData, "slug") || title);
+
+  // Uploaded files take precedence over hand-typed paths.
+  const uploadedThumbnail = await writeProjectImage(formData.get("thumbnailFile"));
+  const uploadedGallery: string[] = [];
+  for (const entry of formData.getAll("galleryFiles")) {
+    const url = await writeProjectImage(entry);
+    if (url) uploadedGallery.push(url);
+  }
+
+  const gallery = [...listFrom(formData, "gallery"), ...uploadedGallery];
+  const thumbnail =
+    uploadedThumbnail ||
+    listFrom(formData, "thumbnail")[0] ||
+    text(formData, "thumbnail") ||
+    gallery[0] ||
+    "";
+
+  const data = {
+    slug,
+    title,
+    subtitle: text(formData, "subtitle"),
+    description: text(formData, "description"),
+    overview: text(formData, "overview"),
+    purpose: text(formData, "purpose"),
+    problem: text(formData, "problem"),
+    features: JSON.stringify(listFrom(formData, "features")),
+    technologies: JSON.stringify(listFrom(formData, "technologies")),
+    category: text(formData, "category") || "Frontend",
+    thumbnail,
+    gallery: JSON.stringify(gallery.length > 0 ? gallery : thumbnail ? [thumbnail] : []),
+    liveUrl: text(formData, "liveUrl"),
+    githubUrl: text(formData, "githubUrl"),
+    year: text(formData, "year") || String(new Date().getFullYear()),
+    deployment: text(formData, "deployment"),
+    seoTitle: text(formData, "seoTitle"),
+    seoDescription: text(formData, "seoDescription"),
+    featured: formData.get("featured") === "on",
+    published: formData.get("published") === "on",
+    order: Number(text(formData, "order") || 0),
+  };
+
+  if (id) {
+    await db.project.update({ where: { id }, data });
+  } else {
+    await db.project.upsert({ where: { slug }, update: data, create: data });
+  }
+
+  refresh();
+  redirect("/admin/projects");
+}
+
+export async function toggleProjectPublished(formData: FormData) {
+  await requireSession();
+  const id = text(formData, "id");
+  const project = await db.project.findUnique({ where: { id } });
+  if (!project) return;
+  await db.project.update({
+    where: { id },
+    data: { published: !project.published },
+  });
+  refresh();
+  revalidatePath("/admin/projects");
+}
+
+export async function toggleProjectFeatured(formData: FormData) {
+  await requireSession();
+  const id = text(formData, "id");
+  const project = await db.project.findUnique({ where: { id } });
+  if (!project) return;
+  await db.project.update({
+    where: { id },
+    data: { featured: !project.featured },
+  });
+  refresh();
+  revalidatePath("/admin/projects");
+}
+
+export async function reorderGalleryAction(formData: FormData) {
+  await requireSession();
+  const id = text(formData, "id");
+  const index = Number(text(formData, "index"));
+  const direction = text(formData, "direction");
+  if (!id || !Number.isInteger(index)) return;
+
+  const project = await db.project.findUnique({ where: { id } });
+  if (!project) return;
+
+  const gallery = parseGallery(project.gallery);
+  const target = direction === "up" ? index - 1 : index + 1;
+  if (index < 0 || index >= gallery.length || target < 0 || target >= gallery.length) return;
+
+  [gallery[index], gallery[target]] = [gallery[target], gallery[index]];
+
+  await db.project.update({
+    where: { id },
+    data: { gallery: JSON.stringify(gallery), thumbnail: project.thumbnail || gallery[0] || "" },
+  });
+
+  refresh();
+  revalidatePath("/admin/projects");
+  revalidatePath(`/admin/projects/${id}`);
+}
+
+export async function deleteProjectAction(formData: FormData) {
+  await requireSession();
+  const id = text(formData, "id");
+  if (!id) return;
+  await db.project.delete({ where: { id } }).catch(() => undefined);
+  refresh();
+  redirect("/admin/projects");
+}
+
+/* -------------------------------------------------------------------------- */
+/*  SKILLS                                                                    */
+/* -------------------------------------------------------------------------- */
+
+export async function saveSkillAction(formData: FormData) {
+  await requireSession();
+  const id = text(formData, "id");
+  const name = text(formData, "name");
+  if (!name) return;
+
+  const data = {
+    name,
+    group: text(formData, "group") || "Frontend Engineering",
+    tier: text(formData, "tier") || "familiar",
+    summary: text(formData, "summary"),
+    usage: text(formData, "usage"),
+    icon: text(formData, "icon"),
+    related: JSON.stringify(listFrom(formData, "related")),
+    relatedProjects: JSON.stringify(listFrom(formData, "relatedProjects")),
+    order: Number(text(formData, "order") || 0),
+    published: formData.get("published") !== null ? formData.get("published") === "on" : true,
+  };
+
+  if (id) {
+    await db.skill.update({ where: { id }, data });
+  } else {
+    await db.skill.create({ data });
+  }
+
+  refresh();
+  revalidatePath("/skills");
+  revalidatePath("/admin/skills");
+  await logActivity(id ? "Skill updated" : "Skill added", "skill", name);
+}
+
+export async function moveSkillAction(formData: FormData) {
+  await requireSession();
+  const id = text(formData, "id");
+  const direction = text(formData, "direction");
+  if (!id) return;
+
+  const skill = await db.skill.findUnique({ where: { id } });
+  if (!skill) return;
+
+  const siblings = await db.skill.findMany({
+    where: { group: skill.group },
+    orderBy: [{ order: "asc" }, { name: "asc" }],
+  });
+  const index = siblings.findIndex((item) => item.id === id);
+  const target = direction === "up" ? index - 1 : index + 1;
+  if (index < 0 || target < 0 || target >= siblings.length) return;
+
+  [siblings[index], siblings[target]] = [siblings[target], siblings[index]];
+  await db.$transaction(
+    siblings.map((item, position) =>
+      db.skill.update({ where: { id: item.id }, data: { order: position } }),
+    ),
+  );
+
+  refresh();
+  revalidatePath("/skills");
+  revalidatePath("/admin/skills");
+}
+
+export async function deleteSkillAction(formData: FormData) {
+  await requireSession();
+  const id = text(formData, "id");
+  if (!id) return;
+  const skill = await db.skill.findUnique({ where: { id } }).catch(() => null);
+  await db.skill.delete({ where: { id } }).catch(() => undefined);
+  refresh();
+  revalidatePath("/skills");
+  revalidatePath("/admin/skills");
+  await logActivity("Skill deleted", "skill", skill?.name ?? id);
+}
+
+/* -------------------------------------------------------------------------- */
+/*  EXPERIENCE                                                                */
+/* -------------------------------------------------------------------------- */
+
+export async function saveExperienceAction(formData: FormData) {
+  await requireSession();
+  const id = text(formData, "id");
+  const title = text(formData, "title");
+  if (!title) return;
+
+  const data = {
+    title,
+    organisation: text(formData, "organisation"),
+    description: text(formData, "description"),
+    details: text(formData, "details"),
+    category: text(formData, "category") || "Milestone",
+    period: text(formData, "period"),
+    order: Number(text(formData, "order") || 0),
+    published: formData.get("published") !== null ? formData.get("published") === "on" : true,
+  };
+
+  if (id) {
+    await db.experience.update({ where: { id }, data });
+  } else {
+    await db.experience.create({ data });
+  }
+
+  refresh();
+  revalidatePath("/experience");
+  revalidatePath("/admin/experience");
+  await logActivity(id ? "Milestone updated" : "Milestone added", "experience", title);
+}
+
+export async function moveExperienceAction(formData: FormData) {
+  await requireSession();
+  const id = text(formData, "id");
+  const direction = text(formData, "direction");
+  if (!id) return;
+
+  const items = await db.experience.findMany({ orderBy: [{ order: "asc" }] });
+  const index = items.findIndex((item) => item.id === id);
+  const target = direction === "up" ? index - 1 : index + 1;
+  if (index < 0 || target < 0 || target >= items.length) return;
+
+  [items[index], items[target]] = [items[target], items[index]];
+  await db.$transaction(
+    items.map((item, position) =>
+      db.experience.update({ where: { id: item.id }, data: { order: position } }),
+    ),
+  );
+
+  refresh();
+  revalidatePath("/experience");
+  revalidatePath("/admin/experience");
+}
+
+export async function deleteExperienceAction(formData: FormData) {
+  await requireSession();
+  const id = text(formData, "id");
+  if (!id) return;
+  const item = await db.experience.findUnique({ where: { id } }).catch(() => null);
+  await db.experience.delete({ where: { id } }).catch(() => undefined);
+  refresh();
+  revalidatePath("/experience");
+  revalidatePath("/admin/experience");
+  await logActivity("Milestone deleted", "experience", item?.title ?? id);
+}
+
+/* -------------------------------------------------------------------------- */
+/*  LAB                                                                       */
+/* -------------------------------------------------------------------------- */
+
+export async function saveLabExperimentAction(formData: FormData) {
+  await requireSession();
+
+  const id = text(formData, "id");
+  const key = text(formData, "key");
+  const title = text(formData, "title");
+  if (!title) return;
+
+  if (!isLabKey(key)) {
+    redirect("/admin/lab?error=key");
+  }
+
+  const requestedCategory = text(formData, "category");
+  const category = (LAB_CATEGORIES as readonly string[]).includes(requestedCategory)
+    ? requestedCategory
+    : "3D Objects";
+
+  const uploaded = await writeProjectImage(formData.get("previewFile"));
+
+  const data = {
+    key,
+    title,
+    description: text(formData, "description"),
+    category,
+    previewImage: uploaded || text(formData, "previewImage"),
+    published: formData.get("published") === "on",
+    enabled: formData.get("enabled") === "on",
+    order: Number(text(formData, "order") || 0),
+  };
+
+  if (id) {
+    const clash = await db.labExperiment.findUnique({ where: { key } });
+    if (clash && clash.id !== id) redirect("/admin/lab?error=duplicate");
+    await db.labExperiment.update({ where: { id }, data });
+  } else {
+    await db.labExperiment.upsert({ where: { key }, update: data, create: data });
+  }
+
+  refresh();
+  revalidatePath("/lab");
+  revalidatePath("/admin/lab");
+  await logActivity(id ? "Experiment updated" : "Experiment added", "lab", title);
+  redirect("/admin/lab?saved=1");
+}
+
+export async function toggleLabPublishedAction(formData: FormData) {
+  await requireSession();
+  const id = text(formData, "id");
+  const experiment = await db.labExperiment.findUnique({ where: { id } });
+  if (!experiment) return;
+  await db.labExperiment.update({
+    where: { id },
+    data: { published: !experiment.published },
+  });
+  refresh();
+  revalidatePath("/lab");
+  revalidatePath("/admin/lab");
+}
+
+export async function toggleLabEnabledAction(formData: FormData) {
+  await requireSession();
+  const id = text(formData, "id");
+  const experiment = await db.labExperiment.findUnique({ where: { id } });
+  if (!experiment) return;
+  await db.labExperiment.update({
+    where: { id },
+    data: { enabled: !experiment.enabled },
+  });
+  refresh();
+  revalidatePath("/lab");
+  revalidatePath("/admin/lab");
+}
+
+export async function moveLabExperimentAction(formData: FormData) {
+  await requireSession();
+  const id = text(formData, "id");
+  const direction = text(formData, "direction");
+  if (!id) return;
+
+  const items = await db.labExperiment.findMany({ orderBy: [{ order: "asc" }] });
+  const index = items.findIndex((item) => item.id === id);
+  const target = direction === "up" ? index - 1 : index + 1;
+  if (index < 0 || target < 0 || target >= items.length) return;
+
+  [items[index], items[target]] = [items[target], items[index]];
+  await db.$transaction(
+    items.map((item, position) =>
+      db.labExperiment.update({ where: { id: item.id }, data: { order: position } }),
+    ),
+  );
+
+  refresh();
+  revalidatePath("/lab");
+  revalidatePath("/admin/lab");
+}
+
+export async function deleteLabExperimentAction(formData: FormData) {
+  await requireSession();
+  const id = text(formData, "id");
+  if (!id) return;
+  const experiment = await db.labExperiment.findUnique({ where: { id } }).catch(() => null);
+  await db.labExperiment.delete({ where: { id } }).catch(() => undefined);
+  refresh();
+  revalidatePath("/lab");
+  revalidatePath("/admin/lab");
+  await logActivity("Experiment deleted", "lab", experiment?.title ?? id);
+}
+
+/* -------------------------------------------------------------------------- */
+/*  MESSAGES                                                                  */
+/* -------------------------------------------------------------------------- */
+
+export async function updateMessageAction(formData: FormData) {
+  await requireSession();
+  const id = text(formData, "id");
+  const intent = text(formData, "intent");
+  if (!id) return;
+
+  if (intent === "delete") {
+    await db.message.delete({ where: { id } }).catch(() => undefined);
+    revalidatePath("/admin/messages");
+    redirect("/admin/messages");
+  }
+
+  if (intent === "read") {
+    await db.message.update({ where: { id }, data: { read: true } });
+  }
+  if (intent === "unread") {
+    await db.message.update({ where: { id }, data: { read: false } });
+  }
+  if (intent === "archive") {
+    await db.message.update({ where: { id }, data: { archived: true, read: true } });
+  }
+  if (intent === "restore") {
+    await db.message.update({ where: { id }, data: { archived: false } });
+  }
+
+  revalidatePath("/admin/messages");
+  revalidatePath(`/admin/messages/${id}`);
+}
+
+export async function markAllReadAction() {
+  await requireSession();
+  await db.message.updateMany({ where: { read: false }, data: { read: true } });
+  await db.notification.updateMany({ where: { read: false }, data: { read: true } });
+  revalidatePath("/admin/messages");
+  revalidatePath("/admin");
+}
+
+/* -------------------------------------------------------------------------- */
+/*  NOTIFICATIONS                                                             */
+/* -------------------------------------------------------------------------- */
+
+export async function clearNotificationsAction() {
+  await requireSession();
+  await db.notification.deleteMany({});
+  revalidatePath("/admin");
+}
+
+/* -------------------------------------------------------------------------- */
+/*  MEDIA                                                                     */
+/* -------------------------------------------------------------------------- */
+
+const ALLOWED = new Set(["image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml"]);
+const MAX_BYTES = 4 * 1024 * 1024;
+
+export async function uploadMediaAction(formData: FormData) {
+  await requireSession();
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) return;
+
+  if (!ALLOWED.has(file.type)) {
+    redirect("/admin/media?error=type");
+  }
+  if (file.size > MAX_BYTES) {
+    redirect("/admin/media?error=size");
+  }
+
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-").toLowerCase();
+  const filename = `${Date.now()}-${safeName}`;
+  const dir = path.join(process.cwd(), "public", "uploads");
+  await mkdir(dir, { recursive: true });
+  const bytes = Buffer.from(await file.arrayBuffer());
+  await writeFile(path.join(dir, filename), bytes);
+
+  await db.mediaAsset.create({
+    data: {
+      filename,
+      url: `/uploads/${filename}`,
+      size: file.size,
+      mime: file.type,
+    },
+  });
+
+  revalidatePath("/admin/media");
+  redirect("/admin/media");
+}
+
+export async function deleteMediaAction(formData: FormData) {
+  await requireSession();
+  const id = text(formData, "id");
+  const asset = await db.mediaAsset.findUnique({ where: { id } });
+  if (!asset) return;
+
+  await db.mediaAsset.delete({ where: { id } }).catch(() => undefined);
+
+  if (asset.url.startsWith("/uploads/")) {
+    const filePath = path.join(process.cwd(), "public", asset.url.replace(/^\//, ""));
+    await unlink(filePath).catch(() => undefined);
+  }
+
+  revalidatePath("/admin/media");
+}
+
+/* -------------------------------------------------------------------------- */
+/*  CONTENT                                                                   */
+/* -------------------------------------------------------------------------- */
+
+export async function saveContentAction(formData: FormData) {
+  await requireSession();
+
+  const [home, about] = await Promise.all([
+    getContent("home", homeContentDefaults),
+    getContent("about", aboutContentDefaults),
+  ]);
+
+  const nextHome = {
+    ...home,
+    availability: text(formData, "home.availability") || home.availability,
+    role: text(formData, "home.role") || home.role,
+    intro: text(formData, "home.intro") || home.intro,
+    statement: text(formData, "home.statement") || home.statement,
+    ctaTitle: text(formData, "home.ctaTitle") || home.ctaTitle,
+  };
+
+  const nextAbout = {
+    ...about,
+    bio: text(formData, "about.bio") || about.bio,
+    philosophy: text(formData, "about.philosophy") || about.philosophy,
+    goals: text(formData, "about.goals") || about.goals,
+  };
+
+  await db.contentVersion.createMany({
+    data: [
+      { key: "home", value: JSON.stringify(home) },
+      { key: "about", value: JSON.stringify(about) },
+    ],
+  }).catch(() => undefined);
+
+  await db.siteContent.upsert({
+    where: { key: "home" },
+    update: { value: JSON.stringify(nextHome) },
+    create: { key: "home", value: JSON.stringify(nextHome) },
+  });
+
+  await db.siteContent.upsert({
+    where: { key: "about" },
+    update: { value: JSON.stringify(nextAbout) },
+    create: { key: "about", value: JSON.stringify(nextAbout) },
+  });
+
+  refresh();
+  await logActivity("Content updated", "home, about", "Home and about copy saved");
+  revalidatePath("/admin/content");
+  redirect("/admin/content?saved=1");
+}
+
+/* -------------------------------------------------------------------------- */
+/*  PROFILE                                                                   */
+/* -------------------------------------------------------------------------- */
+
+export async function saveProfileAction(formData: FormData) {
+  await requireSession();
+
+  const data = {
+    fullName: text(formData, "fullName") || profileDefaults.fullName,
+    brand: text(formData, "brand") || profileDefaults.brand,
+    title: text(formData, "title") || profileDefaults.title,
+    location: text(formData, "location") || profileDefaults.location,
+    shortBio: text(formData, "shortBio") || profileDefaults.shortBio,
+    longBio: text(formData, "longBio") || profileDefaults.longBio,
+    email: text(formData, "email") || profileDefaults.email,
+    phone: text(formData, "phone") || profileDefaults.phone,
+    whatsapp: text(formData, "whatsapp") || profileDefaults.whatsapp,
+    github: text(formData, "github") || profileDefaults.github,
+    instagram: text(formData, "instagram") || profileDefaults.instagram,
+    linkedin: text(formData, "linkedin") || profileDefaults.linkedin,
+    availability: formData.get("availability") === "on",
+    availabilityText: text(formData, "availabilityText") || profileDefaults.availabilityText,
+    heroHeading: text(formData, "heroHeading") || profileDefaults.heroHeading,
+    heroIntro: text(formData, "heroIntro") || profileDefaults.heroIntro,
+    statProjects: text(formData, "statProjects") || profileDefaults.statProjects,
+    statHackathons: text(formData, "statHackathons") || profileDefaults.statHackathons,
+    statTraining: text(formData, "statTraining") || profileDefaults.statTraining,
+  };
+
+  await db.profile.upsert({
+    where: { id: "main" },
+    update: data,
+    create: { id: "main", ...data },
+  });
+
+  refresh();
+  await logActivity("Profile updated", "profile", "Identity and availability saved");
+  revalidatePath("/admin/profile");
+  redirect("/admin/profile?saved=1");
+}
+
+const IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+
+export async function uploadPortraitAction(formData: FormData) {
+  await requireSession();
+  const file = formData.get("portrait");
+  const focus = text(formData, "portraitFocus") || "center";
+
+  if (!(file instanceof File) || file.size === 0) {
+    redirect("/admin/profile?error=missing");
+  }
+  if (!IMAGE_TYPES.has(file.type)) {
+    redirect("/admin/profile?error=type");
+  }
+  if (file.size > 6 * 1024 * 1024) {
+    redirect("/admin/profile?error=size");
+  }
+
+  const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+  const filename = `portrait-${Date.now()}.${extension}`;
+  const dir = path.join(process.cwd(), "public", "uploads");
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, filename), Buffer.from(await file.arrayBuffer()));
+
+  const previous = await db.profile.findUnique({ where: { id: "main" } }).catch(() => null);
+  const data = { portraitUrl: `/uploads/${filename}`, portraitFocus: focus };
+  await db.profile.upsert({
+    where: { id: "main" },
+    update: data,
+    create: { id: "main", ...data },
+  });
+  await db.mediaAsset.create({
+    data: { filename, url: `/uploads/${filename}`, size: file.size, mime: file.type },
+  });
+
+  if (previous?.portraitUrl?.startsWith("/uploads/")) {
+    await unlink(path.join(process.cwd(), "public", previous.portraitUrl.replace(/^\//, ""))).catch(
+      () => undefined,
+    );
+  }
+
+  refresh();
+  await logActivity("Portrait replaced", "profile", filename);
+  redirect("/admin/profile?saved=1");
+}
+
+export async function removePortraitAction() {
+  await requireSession();
+  const profile = await db.profile.findUnique({ where: { id: "main" } }).catch(() => null);
+  if (profile?.portraitUrl?.startsWith("/uploads/")) {
+    await unlink(path.join(process.cwd(), "public", profile.portraitUrl.replace(/^\//, ""))).catch(
+      () => undefined,
+    );
+  }
+  await db.profile.upsert({
+    where: { id: "main" },
+    update: { portraitUrl: "" },
+    create: { id: "main", portraitUrl: "" },
+  });
+  refresh();
+  await logActivity("Portrait removed", "profile");
+  revalidatePath("/admin/profile");
+}
+
+/* -------------------------------------------------------------------------- */
+/*  CV                                                                        */
+/* -------------------------------------------------------------------------- */
+
+export async function uploadCvAction(formData: FormData) {
+  await requireSession();
+  const file = formData.get("cv");
+
+  if (!(file instanceof File) || file.size === 0) redirect("/admin/cv?error=missing");
+  if (file.type !== "application/pdf") redirect("/admin/cv?error=type");
+  if (file.size > 8 * 1024 * 1024) redirect("/admin/cv?error=size");
+
+  const filename = `cv-${Date.now()}.pdf`;
+  const dir = path.join(process.cwd(), "public", "uploads");
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, filename), Buffer.from(await file.arrayBuffer()));
+
+  await db.cvDocument.updateMany({ data: { active: false } }).catch(() => undefined);
+  await db.cvDocument.create({
+    data: { filename, url: `/uploads/${filename}`, size: file.size, active: true },
+  });
+
+  refresh();
+  revalidatePath("/cv");
+  await logActivity("CV uploaded", "cv", filename);
+  redirect("/admin/cv?saved=1");
+}
+
+export async function activateCvAction(formData: FormData) {
+  await requireSession();
+  const id = text(formData, "id");
+  if (!id) return;
+  await db.cvDocument.updateMany({ data: { active: false } });
+  await db.cvDocument.update({ where: { id }, data: { active: true } });
+  refresh();
+  revalidatePath("/cv");
+  await logActivity("CV activated", "cv", id);
+  revalidatePath("/admin/cv");
+}
+
+export async function deleteCvAction(formData: FormData) {
+  await requireSession();
+  const id = text(formData, "id");
+  const record = await db.cvDocument.findUnique({ where: { id } });
+  if (!record) return;
+  await db.cvDocument.delete({ where: { id } }).catch(() => undefined);
+  if (record.url.startsWith("/uploads/")) {
+    await unlink(path.join(process.cwd(), "public", record.url.replace(/^\//, ""))).catch(
+      () => undefined,
+    );
+  }
+  refresh();
+  revalidatePath("/cv");
+  await logActivity("CV deleted", "cv", record.filename);
+  revalidatePath("/admin/cv");
+}
+
+/* -------------------------------------------------------------------------- */
+/*  SETTINGS                                                                  */
+/* -------------------------------------------------------------------------- */
+
+export async function saveSettingsAction(formData: FormData) {
+  await requireSession();
+  const current = await db.siteContent.findUnique({ where: { key: "settings" } }).catch(() => null);
+  const previous = current ? JSON.parse(current.value) : {};
+  const next = {
+    ...settingsDefaults,
+    ...previous,
+    siteUrl: text(formData, "siteUrl") || settingsDefaults.siteUrl,
+    metaTitle: text(formData, "metaTitle") || settingsDefaults.metaTitle,
+    metaDescription: text(formData, "metaDescription") || settingsDefaults.metaDescription,
+    footerNote: text(formData, "footerNote") || settingsDefaults.footerNote,
+  };
+
+  await db.contentVersion
+    .create({ data: { key: "settings", value: current?.value ?? JSON.stringify(settingsDefaults) } })
+    .catch(() => undefined);
+  await db.siteContent.upsert({
+    where: { key: "settings" },
+    update: { value: JSON.stringify(next) },
+    create: { key: "settings", value: JSON.stringify(next) },
+  });
+
+  refresh();
+  await logActivity("Settings changed", "settings", "SEO and site identity saved");
+  redirect("/admin/settings?saved=1");
+}
+
+/* -------------------------------------------------------------------------- */
+/*  CONTENT VERSIONS                                                          */
+/* -------------------------------------------------------------------------- */
+
+export async function restoreContentVersionAction(formData: FormData) {
+  await requireSession();
+  const id = text(formData, "id");
+  const version = await db.contentVersion.findUnique({ where: { id } });
+  if (!version) return;
+
+  await db.siteContent.upsert({
+    where: { key: version.key },
+    update: { value: version.value },
+    create: { key: version.key, value: version.value },
+  });
+
+  refresh();
+  await logActivity("Content restored", version.key, `Restored version ${id}`);
+  revalidatePath("/admin/content");
+}

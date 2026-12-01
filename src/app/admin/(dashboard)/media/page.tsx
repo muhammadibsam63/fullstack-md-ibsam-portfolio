@@ -28,9 +28,9 @@ export default async function AdminMediaPage({
         <p className="eyebrow">Assets</p>
         <h1 className="display mt-4 text-[clamp(1.9rem,4vw,3rem)]">MEDIA.</h1>
         <p className="mt-3 max-w-[60ch] text-sm leading-relaxed text-muted">
-          Upload images for project thumbnails and galleries. Files are written to
-          <code className="mx-1 text-accent">public/uploads</code> and served from the site
-          root.
+          Upload images for project thumbnails and galleries. Files are stored in Vercel Blob
+          in production and under <code className="mx-1 text-accent">public/uploads</code> during
+          local development.
         </p>
       </header>
 
@@ -118,10 +118,11 @@ export default async function AdminMediaPage({
 
       <div className="mt-8 border-l border-accent/40 pl-5">
         <p className="text-sm leading-relaxed text-muted">
-          <span className="text-ink">Deployment note:</span> local uploads live on the
-          server filesystem. On Vercel the filesystem is read-only, so for production media
-          hosting use Cloudinary (set <code className="text-accent">CLOUDINARY_URL</code>) or
-          commit the images under <code className="text-accent">public/</code> instead.
+          <span className="text-ink">Storage:</span> uploads go to Vercel Blob when
+          <code className="mx-1 text-accent">BLOB_READ_WRITE_TOKEN</code> is configured, which is
+          what the deployed site uses. Without a token the file is written to
+          <code className="mx-1 text-accent">public/uploads</code>, which only works during local
+          development.
         </p>
       </div>
     </div>

@@ -48,7 +48,7 @@ export default async function AdminLoginPage() {
           <ul className="mt-10 grid gap-4 sm:grid-cols-3">
             {[
               { icon: ShieldCheck, label: "Hashed passwords", note: "bcrypt, server-side" },
-              { icon: Database, label: "Real database", note: "Prisma + SQLite" },
+              { icon: Database, label: "Real database", note: "Prisma + Postgres" },
               { icon: Layers, label: "Live content", note: "Edits publish instantly" },
             ].map(({ icon: Icon, label, note }) => (
               <li key={label} className="border-t border-line pt-4">

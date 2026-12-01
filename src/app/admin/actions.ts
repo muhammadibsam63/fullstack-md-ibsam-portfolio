@@ -58,8 +58,9 @@ const PROJECT_IMAGE_TYPES = new Set([
 ]);
 
 /**
- * Writes an uploaded project image to /public/uploads, records it in the media
- * library and returns its public path (or null when the file is unusable).
+ * Stores an uploaded project image (Vercel Blob when configured, otherwise
+ * /public/uploads), records it in the media library and returns its public URL
+ * (or null when the file is unusable).
  */
 async function writeProjectImage(entry: FormDataEntryValue | null): Promise<string | null> {
   if (!(entry instanceof File) || entry.size === 0) return null;

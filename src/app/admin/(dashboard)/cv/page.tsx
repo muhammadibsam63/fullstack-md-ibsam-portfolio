@@ -155,8 +155,9 @@ export default async function AdminCvPage({
       </section>
 
       <p className="mt-6 border-l border-accent/40 pl-5 text-sm leading-relaxed text-muted">
-        Storage note: uploads are written to <code className="text-accent">public/uploads</code> on
-        the running server. Use an object-storage bucket for production before publishing.
+        Storage note: uploads go to Vercel Blob in production and to
+        <code className="text-accent">public/uploads</code> during local development, so a new PDF
+        is served from <code className="text-accent">/cv</code> straight after uploading.
       </p>
     </div>
   );

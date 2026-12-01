@@ -42,10 +42,14 @@ export default async function AdminSettingsPage({
     },
     {
       label: "Media storage",
-      value: "Server filesystem (public/uploads)",
-      note: "Switch to object storage for production",
+      value: process.env.BLOB_READ_WRITE_TOKEN
+        ? "Vercel Blob (public)"
+        : "Server filesystem (public/uploads)",
+      note: process.env.BLOB_READ_WRITE_TOKEN
+        ? "BLOB_READ_WRITE_TOKEN configured"
+        : "Set BLOB_READ_WRITE_TOKEN for hosted uploads",
       icon: Server,
-      ok: process.env.NODE_ENV !== "production",
+      ok: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
     },
     {
       label: "Content versions",

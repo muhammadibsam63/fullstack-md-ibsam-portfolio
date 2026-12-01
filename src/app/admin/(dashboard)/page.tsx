@@ -85,7 +85,13 @@ export default async function AdminDashboard() {
     { label: "Unread messages", value: unread, note: `${messages} total · ${archived} archived`, href: "/admin/messages", icon: Inbox },
     { label: "Skills tracked", value: skills, note: `${experiences} journey entries`, href: "/admin/skills", icon: Wrench },
     { label: "Lab experiments", value: lab, note: `${labPublished} live · ${lab - labPublished} hidden`, href: "/admin/lab", icon: FlaskConical },
-    { label: "Media assets", value: media, note: "Public /uploads folder", href: "/admin/media", icon: ImageIcon },
+    {
+      label: "Media assets",
+      value: media,
+      note: process.env.BLOB_READ_WRITE_TOKEN ? "Vercel Blob storage" : "Public /uploads folder",
+      href: "/admin/media",
+      icon: ImageIcon,
+    },
   ];
 
   return (

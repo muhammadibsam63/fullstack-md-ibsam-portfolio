@@ -4,9 +4,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
-import { mkdir, writeFile, unlink } from "node:fs/promises";
-import path from "node:path";
 import { db } from "@/lib/db";
+import { removeUpload, storeUpload } from "@/lib/storage";
 import {
   SESSION_COOKIE,
   createSessionToken,
@@ -69,11 +68,7 @@ async function writeProjectImage(entry: FormDataEntryValue | null): Promise<stri
 
   const safeName = entry.name.replace(/[^a-zA-Z0-9._-]/g, "-").toLowerCase() || "image";
   const filename = `${Date.now()}-${safeName}`;
-  const dir = path.join(process.cwd(), "public", "uploads");
-  await mkdir(dir, { recursive: true });
-  await writeFile(path.join(dir, filename), Buffer.from(await entry.arrayBuffer()));
-
-  const url = `/uploads/${filename}`;
+  const url = await storeUpload(entry, filename);
   await db.mediaAsset
     .create({ data: { filename, url, size: entry.size, mime: entry.type } })
     .catch(() => undefined);
@@ -578,15 +573,12 @@ export async function uploadMediaAction(formData: FormData) {
 
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-").toLowerCase();
   const filename = `${Date.now()}-${safeName}`;
-  const dir = path.join(process.cwd(), "public", "uploads");
-  await mkdir(dir, { recursive: true });
-  const bytes = Buffer.from(await file.arrayBuffer());
-  await writeFile(path.join(dir, filename), bytes);
+  const url = await storeUpload(file, filename);
 
   await db.mediaAsset.create({
     data: {
       filename,
-      url: `/uploads/${filename}`,
+      url,
       size: file.size,
       mime: file.type,
     },
@@ -604,10 +596,7 @@ export async function deleteMediaAction(formData: FormData) {
 
   await db.mediaAsset.delete({ where: { id } }).catch(() => undefined);
 
-  if (asset.url.startsWith("/uploads/")) {
-    const filePath = path.join(process.cwd(), "public", asset.url.replace(/^\//, ""));
-    await unlink(filePath).catch(() => undefined);
-  }
+  await removeUpload(asset.url);
 
   revalidatePath("/admin/media");
 }
@@ -725,25 +714,21 @@ export async function uploadPortraitAction(formData: FormData) {
 
   const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
   const filename = `portrait-${Date.now()}.${extension}`;
-  const dir = path.join(process.cwd(), "public", "uploads");
-  await mkdir(dir, { recursive: true });
-  await writeFile(path.join(dir, filename), Buffer.from(await file.arrayBuffer()));
+  const url = await storeUpload(file, filename);
 
   const previous = await db.profile.findUnique({ where: { id: "main" } }).catch(() => null);
-  const data = { portraitUrl: `/uploads/${filename}`, portraitFocus: focus };
+  const data = { portraitUrl: url, portraitFocus: focus };
   await db.profile.upsert({
     where: { id: "main" },
     update: data,
     create: { id: "main", ...data },
   });
   await db.mediaAsset.create({
-    data: { filename, url: `/uploads/${filename}`, size: file.size, mime: file.type },
+    data: { filename, url, size: file.size, mime: file.type },
   });
 
-  if (previous?.portraitUrl?.startsWith("/uploads/")) {
-    await unlink(path.join(process.cwd(), "public", previous.portraitUrl.replace(/^\//, ""))).catch(
-      () => undefined,
-    );
+  if (previous?.portraitUrl && previous.portraitUrl !== url) {
+    await removeUpload(previous.portraitUrl);
   }
 
   refresh();
@@ -754,11 +739,7 @@ export async function uploadPortraitAction(formData: FormData) {
 export async function removePortraitAction() {
   await requireSession();
   const profile = await db.profile.findUnique({ where: { id: "main" } }).catch(() => null);
-  if (profile?.portraitUrl?.startsWith("/uploads/")) {
-    await unlink(path.join(process.cwd(), "public", profile.portraitUrl.replace(/^\//, ""))).catch(
-      () => undefined,
-    );
-  }
+  await removeUpload(profile?.portraitUrl);
   await db.profile.upsert({
     where: { id: "main" },
     update: { portraitUrl: "" },
@@ -782,13 +763,11 @@ export async function uploadCvAction(formData: FormData) {
   if (file.size > 8 * 1024 * 1024) redirect("/admin/cv?error=size");
 
   const filename = `cv-${Date.now()}.pdf`;
-  const dir = path.join(process.cwd(), "public", "uploads");
-  await mkdir(dir, { recursive: true });
-  await writeFile(path.join(dir, filename), Buffer.from(await file.arrayBuffer()));
+  const url = await storeUpload(file, filename);
 
   await db.cvDocument.updateMany({ data: { active: false } }).catch(() => undefined);
   await db.cvDocument.create({
-    data: { filename, url: `/uploads/${filename}`, size: file.size, active: true },
+    data: { filename, url, size: file.size, active: true },
   });
 
   refresh();
@@ -815,11 +794,7 @@ export async function deleteCvAction(formData: FormData) {
   const record = await db.cvDocument.findUnique({ where: { id } });
   if (!record) return;
   await db.cvDocument.delete({ where: { id } }).catch(() => undefined);
-  if (record.url.startsWith("/uploads/")) {
-    await unlink(path.join(process.cwd(), "public", record.url.replace(/^\//, ""))).catch(
-      () => undefined,
-    );
-  }
+  await removeUpload(record.url);
   refresh();
   revalidatePath("/cv");
   await logActivity("CV deleted", "cv", record.filename);

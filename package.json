@@ -8,7 +8,10 @@
     "start": "next start",
     "lint": "tsc --noEmit",
     "postinstall": "prisma generate",
-    "admin:create": "tsx prisma/admin-password.ts"
+    "admin:create": "tsx prisma/admin-password.ts",
+    "db:seed": "tsx prisma/seed.ts && tsx prisma/seed-certificates.ts",
+    "db:admin": "tsx prisma/admin-password.ts",
+    "db:reset": "prisma db push --force-reset && tsx prisma/seed.ts && tsx prisma/seed-certificates.ts"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^6.7.2",

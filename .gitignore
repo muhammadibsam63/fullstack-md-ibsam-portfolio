@@ -1,0 +1,12 @@
+node_modules
+.next
+.env
+.env.local
+.env.*.local
+prisma/dev.db
+public/uploads
+tmp-*.png
+*.log
+test_pg*.ts
+test_secret.mjs
+tsconfig.tsbuildinfo

@@ -1,0 +1,195 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  email        String   @unique
+  name         String   @default("Administrator")
+  passwordHash String
+  createdAt    DateTime @default(now())
+  lastLoginAt  DateTime?
+}
+
+model Project {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  slug           String   @unique
+  title          String   @default("")
+  subtitle       String   @default("")
+  description    String   @default("")
+  problem        String   @default("")
+  purpose        String   @default("")
+  overview       String   @default("")
+  features       String   @default("[]")
+  technologies   String   @default("[]")
+  category       String   @default("Full-Stack")
+  thumbnail      String   @default("")
+  gallery        String   @default("[]")
+  liveUrl        String   @default("")
+  githubUrl      String   @default("")
+  year           String   @default("")
+  deployment     String   @default("")
+  seoTitle       String   @default("")
+  seoDescription String   @default("")
+  featured       Boolean  @default(false)
+  published      Boolean  @default(true)
+  order          Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Skill {
+  id              String  @id @default(auto()) @map("_id") @db.ObjectId
+  name            String
+  group           String  @default("Frontend Engineering")
+  tier            String  @default("core")
+  summary         String  @default("")
+  usage           String  @default("")
+  icon            String  @default("")
+  related         String  @default("[]")
+  relatedProjects String  @default("[]")
+  order           Int     @default(0)
+  published       Boolean @default(true)
+}
+
+model Experience {
+  id           String  @id @default(auto()) @map("_id") @db.ObjectId
+  title        String
+  organisation String  @default("")
+  description  String  @default("")
+  details      String  @default("")
+  category     String  @default("Milestone")
+  period       String  @default("")
+  order        Int     @default(0)
+  published    Boolean @default(true)
+}
+
+model LabExperiment {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  key          String   @unique
+  title        String
+  description  String   @default("")
+  category     String   @default("3D Objects")
+  previewImage String   @default("")
+  published    Boolean  @default(true)
+  enabled      Boolean  @default(true)
+  order        Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Message {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  email     String
+  subject   String
+  body      String
+  read      Boolean  @default(false)
+  archived  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model MediaAsset {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  filename  String
+  url       String
+  size      Int      @default(0)
+  mime      String   @default("image/png")
+  createdAt DateTime @default(now())
+}
+
+model SiteContent {
+  key   String @id @map("_id")
+  value String
+}
+
+model Notification {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  title     String
+  body      String   @default("")
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Profile {
+  id               String   @id @map("_id")
+  fullName         String   @default("Muhammad Ibsam")
+  brand            String   @default("IBSAM® TECH")
+  title            String   @default("Full-Stack Web Developer")
+  location         String   @default("Karachi, Pakistan")
+  shortBio         String   @default("")
+  longBio          String   @default("")
+  email            String   @default("muhammadibsam63@gmail.com")
+  phone            String   @default("03228742404")
+  whatsapp         String   @default("+923228742404")
+  github           String   @default("")
+  instagram        String   @default("")
+  linkedin         String   @default("")
+  availability     Boolean  @default(true)
+  availabilityText String   @default("Open to internship opportunities")
+  portraitUrl      String   @default("")
+  portraitFocus    String   @default("center")
+  heroHeading      String   @default("MUHAMMAD\\nIBSAM")
+  heroIntro        String   @default("")
+  statProjects     String   @default("09")
+  statHackathons   String   @default("02")
+  statTraining     String   @default("SMIT")
+  updatedAt        DateTime @updatedAt
+}
+
+model CvDocument {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  filename  String
+  url       String
+  size      Int      @default(0)
+  active    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Certificate {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  title        String
+  issuer       String
+  platform     String    @default("")
+  credentialId String    @default("")
+  issueDate    DateTime?
+  expiryDate   DateTime?
+  category     String    @default("Professional Certificates")
+  type         String    @default("Professional Certificate")
+  description  String    @default("")
+  skills       String    @default("[]")
+  imageUrl     String    @default("")
+  pdfUrl       String    @default("")
+  verifyUrl    String    @default("")
+  featured     Boolean   @default(false)
+  published    Boolean   @default(true)
+  order        Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model ActivityLog {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  action     String
+  entity     String   @default("")
+  detail     String   @default("")
+  adminEmail String   @default("")
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model ContentVersion {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  key        String
+  value      String
+  adminEmail String   @default("")
+  createdAt  DateTime @default(now())
+
+  @@index([key, createdAt])
+}

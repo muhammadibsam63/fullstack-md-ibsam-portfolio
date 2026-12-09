@@ -1,0 +1,86 @@
+import type { Metadata, Viewport } from "next";
+import { spaceGrotesk, sora, inter, spaceMono, jetbrainsMono } from "@/lib/fonts";
+import { site } from "@/lib/content";
+import "@fortawesome/fontawesome-free/css/all.min.css";
+import "./globals.css";
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://ibsam-tech.vercel.app";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: `${site.brand} — ${site.title}`,
+    template: `%s | ${site.brand}`,
+  },
+  description: site.description,
+  keywords: [
+    "Muhammad Ibsam", "full-stack web developer", "React developer",
+    "Next.js developer", "Karachi web developer", "frontend developer portfolio",
+    "IBSAM TECH",
+  ],
+  authors: [{ name: site.name }],
+  creator: site.name,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: siteUrl,
+    siteName: site.brand,
+    title: `${site.brand} — ${site.title}`,
+    description: site.description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${site.brand} — ${site.title}`,
+    description: site.description,
+  },
+  robots: { index: true, follow: true },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#050505",
+  colorScheme: "dark",
+  width: "device-width",
+  initialScale: 1,
+};
+
+const personSchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  alternateName: "IBSAM® TECH",
+  jobTitle: site.title,
+  email: site.email,
+  telephone: site.phone,
+  url: siteUrl,
+  address: { "@type": "PostalAddress", addressLocality: "Karachi", addressCountry: "PK" },
+  sameAs: [site.github, site.instagram, site.linkedin],
+  knowsAbout: [
+    "React", "Next.js", "Node.js", "Express.js", "MongoDB", "PostgreSQL",
+    "REST APIs", "JavaScript", "Tailwind CSS",
+  ],
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html
+      lang="en"
+      className={`${spaceGrotesk.variable} ${sora.variable} ${inter.variable} ${spaceMono.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="page-grain min-h-screen bg-bg text-ink">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:text-black"
+        >
+          Skip to content
+        </a>
+        {children}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+        />
+      </body>
+    </html>
+  );
+}

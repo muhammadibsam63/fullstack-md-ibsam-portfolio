@@ -1,0 +1,586 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #050505;
+  --color-bg-soft: #0b0b0b;
+  --color-surface: #111111;
+  --color-surface-2: #151515;
+  --color-accent: #ffd600;
+  --color-accent-soft: #f5c400;
+  --color-ink: #f5f5f5;
+  --color-muted: #a8a8a8;
+  --color-line: rgba(255, 255, 255, 0.09);
+  --color-line-strong: rgba(255, 255, 255, 0.16);
+
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-editorial: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), var(--font-space-mono), ui-monospace, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+
+  html {
+    background: var(--color-bg);
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: #050505;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    line-height: 0.94;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  img {
+    max-width: 100%;
+  }
+
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+}
+
+@layer components {
+  .shell {
+    width: 100%;
+    max-width: 1480px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .shell {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .shell {
+      padding-inline: 3.5rem;
+    }
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .eyebrow::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--color-accent);
+    box-shadow: 0 0 12px rgba(255, 214, 0, 0.75);
+    flex: none;
+  }
+
+  .eyebrow-plain {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .display {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 0.9;
+  }
+
+  .display-xl {
+    font-size: clamp(3.4rem, 12.5vw, 12rem);
+    line-height: 0.84;
+    letter-spacing: -0.05em;
+  }
+
+  .display-lg {
+    font-size: clamp(2.5rem, 7.4vw, 6.5rem);
+    line-height: 0.92;
+  }
+
+  .display-md {
+    font-size: clamp(1.9rem, 4.4vw, 3.6rem);
+    line-height: 1;
+  }
+
+  .editorial {
+    font-family: var(--font-editorial);
+    letter-spacing: -0.03em;
+  }
+
+  .mono-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .rule {
+    height: 1px;
+    width: 100%;
+    background: var(--color-line);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.95rem 1.5rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    transition:
+      transform 0.35s var(--ease-out-expo),
+      background-color 0.3s ease,
+      color 0.3s ease,
+      border-color 0.3s ease;
+  }
+
+  .btn:active {
+    transform: scale(0.985);
+  }
+
+  .btn-accent {
+    background: var(--color-accent);
+    color: #050505;
+  }
+
+  .btn-ghost {
+    border-color: var(--color-line-strong);
+    color: var(--color-ink);
+    background: transparent;
+  }
+
+  .btn-dark {
+    background: var(--color-surface-2);
+    color: var(--color-ink);
+    border-color: var(--color-line);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--color-line);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    background: rgba(255, 255, 255, 0.015);
+  }
+
+  .field {
+    width: 100%;
+    background: var(--color-bg-soft);
+    border: 1px solid var(--color-line);
+    border-radius: 2px;
+    padding: 0.9rem 1rem;
+    color: var(--color-ink);
+    font-size: 0.9375rem;
+    transition: border-color 0.25s ease, background-color 0.25s ease;
+  }
+
+  .field::placeholder {
+    color: #5f5f5f;
+  }
+
+  .field:focus {
+    outline: none;
+    border-color: rgba(255, 214, 0, 0.55);
+    background: #0e0e0e;
+  }
+
+  .surface-card {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.028), rgba(255, 255, 255, 0));
+    border: 1px solid var(--color-line);
+    border-radius: 3px;
+  }
+
+  .link-quiet {
+    color: var(--color-muted);
+    transition: color 0.25s ease;
+  }
+
+  .link-quiet:focus-visible {
+    color: var(--color-ink);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-size: 88px 88px;
+  }
+
+  .bg-grid-fine {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  .mask-fade-b {
+    mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
+  }
+
+  .mask-fade-x {
+    mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+  }
+
+  .glow-accent {
+    box-shadow: 0 0 80px -20px rgba(255, 214, 0, 0.45);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Give content a guaranteed-visible baseline; animation layers only remove it
+   after JS confirms it can restore it. */
+[data-reveal] {
+  will-change: transform, opacity;
+}
+
+html.is-loading [data-reveal] {
+  opacity: 0;
+}
+
+.page-grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+
+/* Skeleton loading surfaces — shown only while a route streams in. */
+@keyframes skeleton-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: #101010;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 2px;
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 214, 0, 0.075), transparent);
+  transform: translateX(-100%);
+  animation: skeleton-sweep 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Signature typography — MUHAMMAD / IBSAM.                          */
+/* ------------------------------------------------------------------ */
+
+.signature {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 0.8;
+  letter-spacing: -0.055em;
+}
+
+.signature-xl {
+  font-size: clamp(3.15rem, 8.6vw, 8.4rem);
+}
+
+/* In the hero the name must always fit its column: size against the container
+   rather than the viewport, so the widest line never clips. */
+[data-hero-signature] {
+  container-type: inline-size;
+}
+
+.signature-hero {
+  font-size: clamp(2.6rem, 15.2cqw, 6.2rem);
+}
+
+.signature-lg {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+}
+
+.signature-md {
+  font-size: clamp(1.9rem, 3.6vw, 3rem);
+  line-height: 0.86;
+}
+
+.signature-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  white-space: nowrap;
+}
+
+.signature-char {
+  display: inline-block;
+  will-change: transform;
+  transition: color 0.28s ease, -webkit-text-stroke-color 0.28s ease;
+}
+
+.signature-char-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(245, 245, 245, 0.52);
+}
+
+.signature-char:hover {
+  color: var(--color-accent);
+  -webkit-text-stroke-color: var(--color-accent);
+}
+
+.signature-dot {
+  color: var(--color-accent);
+  text-shadow: 0 0 28px rgba(255, 214, 0, 0.55);
+}
+
+.signature-rule {
+  display: inline-block;
+  height: 1px;
+  width: clamp(28px, 5vw, 64px);
+  background: linear-gradient(90deg, rgba(255, 214, 0, 0.9), rgba(255, 214, 0, 0));
+  vertical-align: middle;
+  margin-right: 0.9rem;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Lab controls                                                      */
+/* ------------------------------------------------------------------ */
+
+.lab-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.lab-range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.lab-range::-moz-range-track {
+  height: 2px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.lab-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -5px;
+  height: 12px;
+  width: 12px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  border: 1px solid #050505;
+  box-shadow: 0 0 0 3px rgba(255, 214, 0, 0.12);
+}
+
+.lab-range::-moz-range-thumb {
+  height: 12px;
+  width: 12px;
+  border: 1px solid #050505;
+  border-radius: 999px;
+  background: var(--color-accent);
+}
+
+.lab-stage:fullscreen {
+  background: #050505;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.lab-stage:fullscreen .lab-stage-canvas {
+  flex: 1;
+  height: auto !important;
+  min-height: 0;
+}
+
+.lab-stage:fullscreen .lab-stage-controls {
+  border-top: 1px solid var(--color-line);
+  background: #080808;
+  padding: 1rem 1.25rem;
+}
+
+.lab-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Native scrolling only. The browser owns the scroll thread, so a wheel
+   gesture moves the page on the next frame with no smoothing layer. */
+
+/* ------------------------------------------------------------------ */
+/*  CV print layout — a clean A4 paper copy of the /cv resume.         */
+/* ------------------------------------------------------------------ */
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm 12mm 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  body {
+    overflow: visible !important;
+  }
+
+  header,
+  footer,
+  [data-header],
+  .page-grain::after {
+    display: none !important;
+  }
+
+  .cv-document {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+
+  .cv-document * {
+    color: #111111 !important;
+    background: transparent !important;
+    border-color: #d8d8d8 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    -webkit-text-stroke: 0 !important;
+  }
+
+  .cv-document .shell {
+    max-width: none !important;
+    padding-inline: 0 !important;
+  }
+
+  .cv-document .grid {
+    display: block !important;
+  }
+
+  .cv-document section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 16px;
+  }
+
+  .cv-document h1 {
+    font-size: 30pt !important;
+    line-height: 1 !important;
+  }
+
+  .cv-document a {
+    text-decoration: none;
+  }
+
+  .cv-document .text-accent {
+    color: #111111 !important;
+  }
+
+  .print\:hidden,
+  [aria-hidden="true"] {
+    /* Decorative layers must not paint on paper. */
+    background-image: none !important;
+  }
+}

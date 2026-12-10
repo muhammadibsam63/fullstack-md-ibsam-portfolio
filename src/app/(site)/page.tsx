@@ -444,35 +444,59 @@ export default async function HomePage() {
       </section>
 
       {/* FINAL CTA */}
-      <section className="relative overflow-hidden border-t border-line py-16 md:py-20">
+      <section className="relative overflow-hidden border-t border-line bg-[#070707] py-16 md:py-20">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_50%,rgba(255,214,0,0.10),transparent_55%)]" />
-        <div className="shell relative grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
-          <div>
-            <p className="eyebrow">Open to opportunities</p>
-            <h2 className="display mt-6 max-w-[16ch] text-[clamp(2.4rem,6.4vw,5.6rem)]">
-              {content.ctaTitle.split(" ").slice(0, 2).join(" ")}
-              <br />
-              {content.ctaTitle.split(" ").slice(2).join(" ")}{" "}
-              <span className="text-accent">.</span>
-            </h2>
+        <div className="pointer-events-none absolute -left-40 bottom-0 h-[360px] w-[360px] rounded-full bg-[radial-gradient(circle,rgba(255,214,0,0.06),transparent_65%)]" />
+        <div className="shell relative">
+          <div className="flex flex-wrap items-center gap-3 border-b border-line pb-6">
+            <span className="inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.22em] text-accent">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+              Open to opportunities
+            </span>
+            <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted">
+              Karachi, Pakistan
+            </span>
           </div>
-          <div className="lg:pb-3">
-            <p className="max-w-[42ch] text-[15px] leading-relaxed text-muted">
-              Looking for an internship or entry-level full-stack role. I reply to every
-              genuine message.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/contact" className="btn btn-accent h-[50px] px-6">
-                Start a conversation
-                <i className="fa-solid fa-arrow-right text-[12px]" aria-hidden />
-              </Link>
-              <a href={`mailto:${profile.email}`} className="btn btn-ghost h-[50px] px-6">
-                {profile.email}
-              </a>
+
+          <div className="mt-10 grid gap-12 lg:grid-cols-[1.25fr_0.75fr] lg:items-end">
+            <div>
+              <h2 className="display max-w-[16ch] text-[clamp(2.5rem,7vw,6rem)]">
+                {content.ctaTitle.split(" ").slice(0, 2).join(" ")}
+                <br />
+                {content.ctaTitle.split(" ").slice(2).join(" ").replace(/.$/, "")}
+                <span className="text-accent">.</span>
+              </h2>
+            </div>
+
+            <div className="lg:pb-2">
+              <p className="max-w-[42ch] text-[15px] leading-relaxed text-muted">
+                Looking for an internship or entry-level full-stack role. I reply to every genuine message.
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Link href="/contact" className="btn btn-accent group h-[52px] px-7 text-[12px]">
+                  Start a conversation
+                  <i className="fa-solid fa-arrow-right text-[12px] transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
+                </Link>
+                <a href={`mailto:${profile.email}`} className="btn btn-ghost h-[52px] px-7 text-[12px]">
+                  <i className="fa-solid fa-envelope text-[12px]" aria-hidden />
+                  {profile.email}
+                </a>
+              </div>
+              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-5 font-mono text-[9px] uppercase tracking-[0.2em] text-muted">
+                <span className="inline-flex items-center gap-2">
+                  <i className="fa-solid fa-briefcase text-[10px] text-accent" aria-hidden />
+                  Internships / entry-level roles
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <i className="fa-solid fa-comment-dots text-[10px] text-accent" aria-hidden />
+                  Replies within 24 hours
+                </span>
+              </div>
             </div>
           </div>
         </div>
       </section>
+
     </>
   );
 }

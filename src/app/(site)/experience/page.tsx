@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, GraduationCap, Sparkles } from "lucide-react";
+
+// Font Awesome is loaded globally via the root layout.
 import CareerTimeline from "@/components/site/CareerTimeline";
 import { getJourney } from "@/lib/queries";
 import { getProfile } from "@/lib/profile";
@@ -112,7 +113,7 @@ export default async function ExperiencePage() {
             </div>
 
             <div className="mt-6 flex items-start gap-3 border-l border-accent/40 pl-4">
-              <GraduationCap size={15} className="mt-0.5 shrink-0 text-accent" aria-hidden />
+              <i className="fa-solid fa-graduation-cap mt-0.5 shrink-0 text-[13px] text-accent" aria-hidden />
               <p className="text-[12px] leading-relaxed text-muted">
                 Dates are omitted where they cannot be verified. Milestones are described by what
                 they were rather than by an invented title.
@@ -151,7 +152,7 @@ export default async function ExperiencePage() {
                 prototype and a maintainable product.
               </p>
               <p className="mt-4 inline-flex items-center gap-2 border border-line px-3 py-2 font-mono text-[9px] uppercase tracking-[0.16em] text-ink">
-                <Sparkles size={12} className="text-accent" aria-hidden />
+                <i className="fa-solid fa-sparkles text-[11px] text-accent" aria-hidden />
                 Updated as the work changes
               </p>
             </div>
@@ -213,11 +214,11 @@ export default async function ExperiencePage() {
             <div className="mt-6 flex flex-wrap gap-2">
               <Link href="/contact" className="btn btn-accent h-[44px] px-5 text-[12px]">
                 Contact me
-                <ArrowRight size={14} aria-hidden />
+                <i className="fa-solid fa-arrow-right text-[11px]" aria-hidden />
               </Link>
               <a href="/cv/download" download className="btn btn-ghost h-[44px] px-5 text-[12px]">
                 Download CV
-                <ArrowUpRight size={14} aria-hidden />
+                <i className="fa-solid fa-arrow-up-right text-[11px]" aria-hidden />
               </a>
             </div>
           </div>

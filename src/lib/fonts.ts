@@ -1,35 +1,46 @@
-import { Space_Grotesk, Sora, Inter, Space_Mono, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 
-export const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
+// Self-hosted copies of the same Google Fonts families. Keeping the files in
+// the repository lets the production build finish without network access to
+// fonts.googleapis.com.
+
+export const spaceGrotesk = localFont({
+  src: "../fonts/space-grotesk-latin-300-700.woff2",
+  weight: "300 700",
+  style: "normal",
   display: "swap",
   variable: "--font-space-grotesk",
-  weight: ["300", "400", "500", "600", "700"],
 });
 
-export const sora = Sora({
-  subsets: ["latin"],
+export const sora = localFont({
+  src: "../fonts/sora-latin-300-700.woff2",
+  weight: "300 700",
+  style: "normal",
   display: "swap",
   variable: "--font-sora",
-  weight: ["300", "400", "500", "600", "700"],
 });
 
-export const inter = Inter({
-  subsets: ["latin"],
+export const inter = localFont({
+  src: "../fonts/inter-latin-100-900.woff2",
+  weight: "100 900",
+  style: "normal",
   display: "swap",
   variable: "--font-inter",
 });
 
-export const spaceMono = Space_Mono({
-  subsets: ["latin"],
+export const spaceMono = localFont({
+  src: [
+    { path: "../fonts/space-mono-latin-400.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/space-mono-latin-700.woff2", weight: "700", style: "normal" },
+  ],
   display: "swap",
   variable: "--font-space-mono",
-  weight: ["400", "700"],
 });
 
-export const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
+export const jetbrainsMono = localFont({
+  src: "../fonts/jetbrains-mono-latin-400-700.woff2",
+  weight: "400 700",
+  style: "normal",
   display: "swap",
   variable: "--font-jetbrains-mono",
-  weight: ["400", "500", "600", "700"],
 });

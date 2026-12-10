@@ -3,6 +3,12 @@
 import { useEffect, useRef } from "react";
 import type { JourneyItem } from "@/lib/queries";
 
+const RAIL = "absolute left-[17px] top-2 h-[calc(100%-1.5rem)] w-px sm:left-[23px]";
+
+/**
+ * The development road: a gold rail with numbered milestones. Each entry opens
+ * on demand so the list stays short on mobile, and the rail fills with the page.
+ */
 export default function Journey({ items }: { items: JourneyItem[] }) {
   const root = useRef<HTMLOListElement>(null);
 
@@ -24,19 +30,14 @@ export default function Journey({ items }: { items: JourneyItem[] }) {
           {
             scaleY: 1,
             ease: "none",
-            scrollTrigger: {
-              trigger: element,
-              start: "top 70%",
-              end: "bottom 75%",
-              scrub: 0.4,
-            },
+            scrollTrigger: { trigger: element, start: "top 65%", end: "bottom 75%", scrub: 0.4 },
           },
         );
         gsap.from("[data-journey-node]", {
           scale: 0,
           opacity: 0,
-          stagger: 0.14,
-          duration: 0.6,
+          stagger: 0.12,
+          duration: 0.55,
           ease: "back.out(2)",
           scrollTrigger: { trigger: element, start: "top 72%", once: true },
         });
@@ -49,34 +50,84 @@ export default function Journey({ items }: { items: JourneyItem[] }) {
   }, []);
 
   return (
-    <ol ref={root} className="relative space-y-0 pl-8 sm:pl-10">
-      <span className="absolute left-[7px] top-2 h-[calc(100%-1rem)] w-px bg-line sm:left-[9px]" />
+    <ol ref={root} className="relative">
+      <span aria-hidden className={RAIL + " bg-line"} />
       <span
         data-journey-line
-        className="absolute left-[7px] top-2 h-[calc(100%-1rem)] w-px origin-top bg-accent sm:left-[9px]"
+        aria-hidden
+        className={RAIL + " bg-accent origin-top"}
       />
-      {items.map((item, index) => (
-        <li key={item.id} className="relative pb-10 last:pb-0">
-          <span
-            data-journey-node
-            className="absolute -left-8 top-1.5 flex h-[15px] w-[15px] items-center justify-center rounded-full border border-accent bg-bg sm:-left-10"
-          >
-            <span className="h-[5px] w-[5px] rounded-full bg-accent" />
-          </span>
-          <div className="flex flex-wrap items-baseline gap-x-4">
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent">
-              {String(index + 1).padStart(2, "0")}
-            </span>
-            <h3 className="font-display text-xl text-ink sm:text-2xl">{item.title}</h3>
-          </div>
-          {item.organisation ? (
-            <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
-              {item.organisation}
-            </p>
-          ) : null}
-          <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-muted">{item.description}</p>
-        </li>
-      ))}
+
+      {items.map((item, index) => {
+        const steps = [
+          "Learning",
+          "Practising",
+          "Building",
+          "Shipping",
+          "Testing ideas",
+          "Going deeper",
+        ];
+
+        return (
+          <li key={item.id} className="relative border-t border-line last:border-b-0">
+            <div className="group grid gap-x-6 gap-y-5 py-8 sm:py-10 lg:grid-cols-[96px_1fr_auto]">
+              <div className="flex items-start gap-4 lg:block lg:pt-1">
+                <span
+                  data-journey-node
+                  aria-hidden
+                  className="absolute left-[10px] top-9 h-[3.5rem] w-[3.5rem] -translate-x-1/2 rounded-full border border-accent bg-[#0b0b0b] sm:left-[14px]"
+                />
+                <span className="font-mono text-[11px] tracking-[0.16em] text-accent">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span className="hidden font-mono text-[9px] uppercase tracking-[0.16em] text-muted lg:block">
+                  {steps[index] ?? "Milestone"}
+                </span>
+              </div>
+
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  {item.period ? (
+                    <span className="border border-accent/35 bg-accent/5 px-2 py-1 font-mono text-[8px] uppercase tracking-[0.18em] text-accent">
+                      {item.period}
+                    </span>
+                  ) : null}
+                  {item.category ? (
+                    <span className="font-mono text-[8px] uppercase tracking-[0.2em] text-muted">
+                      {item.category}
+                    </span>
+                  ) : null}
+                </div>
+
+                <h3 className="mt-3 font-display text-[clamp(1.4rem,2.7vw,2.05rem)] leading-[1.05] tracking-[-0.03em] text-ink transition-colors duration-300 group-hover:text-[#fff]">
+                  {item.title}
+                </h3>
+
+                {item.organisation ? (
+                  <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.18em] text-[#b5b5b5]">
+                    {item.organisation}
+                  </p>
+                ) : null}
+
+                <p className="mt-3 max-w-[64ch] text-[14px] leading-relaxed text-muted">
+                  {item.description}
+                </p>
+
+                {item.details ? (
+                  <p className="mt-4 max-w-[68ch] border-l-2 border-accent/40 bg-[#0a0a0a] px-4 py-3 text-[13px] leading-relaxed text-[#b8b8b8]">
+                    {item.details}
+                  </p>
+                ) : null}
+              </div>
+
+              <span
+                aria-hidden
+                className="hidden h-px w-24 bg-line transition-colors duration-300 group-hover:bg-accent/40 lg:block"
+              />
+            </div>
+          </li>
+        );
+      })}
     </ol>
   );
 }

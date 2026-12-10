@@ -141,7 +141,7 @@ export const journey = [
     category: "Projects",
     period: "Ongoing",
     description:
-      "Building and deploying frontend, backend and full-stack applications — ten live projects are documented on this site.",
+      "Building and deploying frontend, backend and full-stack applications — eleven live projects are documented on this site.",
     details:
       "Each project is verified against its live deployment and documented as a case study: the interface, the features that actually exist and the stack in use. No repositories are listed because none were provided publicly.",
   },

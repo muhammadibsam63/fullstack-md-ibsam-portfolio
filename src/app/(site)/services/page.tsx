@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+// Font Awesome loaded globally.
 import { services } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ const process = [
 export default function ServicesPage() {
   return (
     <>
-      <section className="relative overflow-hidden pb-16 pt-[132px] md:pt-[160px]">
+      <section className="relative overflow-hidden pb-12 pt-[108px] md:pt-[128px]">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-30" />
         <div className="shell relative">
           <p className="eyebrow">Services / 05</p>
@@ -38,7 +38,7 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      <section className="pb-16">
+      <section className="pb-12">
         <div className="shell">
           {services.map((service, index) => (
             <article
@@ -66,7 +66,7 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      <section className="border-y border-line bg-[#080808] py-20">
+      <section className="border-y border-line bg-[#080808] py-14">
         <div className="shell">
           <p className="eyebrow">How I work</p>
           <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
@@ -83,7 +83,7 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      <section className="py-24">
+      <section className="py-16">
         <div className="shell flex flex-col items-start justify-between gap-6 border border-line p-8 md:flex-row md:items-center md:p-12">
           <div>
             <p className="eyebrow">Availability</p>
@@ -97,7 +97,7 @@ export default function ServicesPage() {
           </div>
           <Link href="/contact" className="btn btn-accent h-[50px] px-6">
             Start a conversation
-            <ArrowRight size={16} aria-hidden />
+            <i className="fa-solid fa-arrow-right text-[12px]" aria-hidden />
           </Link>
         </div>
       </section>

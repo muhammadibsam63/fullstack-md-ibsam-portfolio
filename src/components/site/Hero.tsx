@@ -1,17 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { useEffect, useRef } from "react";
-import { ArrowRight, ArrowUpRight, Download } from "lucide-react";
 import Portrait from "./Portrait";
 import Signature from "./Signature";
 import { site } from "@/lib/content";
-
-const HeroScene = dynamic(() => import("./HeroScene"), {
-  ssr: false,
-  loading: () => null,
-});
 
 const rotating = [
   "Building web applications",
@@ -21,7 +14,7 @@ const rotating = [
 ];
 
 const defaultStats = [
-  { value: "09", label: "Live projects" },
+  { value: "11", label: "Live projects" },
   { value: "02", label: "Hackathons" },
   { value: "SMIT", label: "Training" },
 ];
@@ -68,8 +61,7 @@ export default function Hero({
             0.1,
           )
           .from("[data-hero-meta]", { y: 18, opacity: 0, duration: 0.8, stagger: 0.08 }, 0.55)
-          .from("[data-hero-frame]", { y: 36, opacity: 0, duration: 1.05 }, 0.35)
-          .from("[data-hero-scene]", { opacity: 0, duration: 1.5 }, 0.2);
+          .from("[data-hero-frame]", { y: 36, opacity: 0, duration: 1.05 }, 0.35);
       }, element);
     });
 
@@ -82,22 +74,22 @@ export default function Hero({
   return (
     <section
       ref={root}
-      className="relative isolate overflow-hidden pb-16 pt-[108px] md:pb-24 md:pt-[128px]"
+      className="relative isolate overflow-hidden pb-12 pt-[96px] md:pb-20 md:pt-[112px]"
     >
       <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-grid opacity-[0.5]" />
-        <div className="absolute left-1/2 top-0 h-[620px] w-[980px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,214,0,0.07),transparent_62%)] blur-2xl" />
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-bg" />
+        <div className="absolute inset-0 bg-grid opacity-[0.45]" />
+        <div className="absolute left-1/2 top-0 h-[560px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,214,0,0.06),transparent_62%)] blur-2xl" />
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-bg" />
       </div>
 
-      <div className="shell grid items-center gap-14 lg:grid-cols-[0.92fr_1.08fr] lg:gap-6 xl:gap-10">
+      <div className="shell grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-6 xl:gap-10">
         {/* Identity column */}
         <div className="relative z-10 min-w-0">
           <p data-hero-status className="eyebrow">
             {availability}
           </p>
 
-          <p className="mt-7 flex items-center font-mono text-[9px] uppercase tracking-[0.28em] text-muted">
+          <p className="mt-6 flex items-center font-mono text-[9px] uppercase tracking-[0.28em] text-muted">
             <span className="signature-rule" aria-hidden />
             IBSAM® TECH — Portfolio
           </p>
@@ -106,7 +98,7 @@ export default function Hero({
             <Signature lines={nameLines} size="xl" classNames="signature-hero" />
           </h1>
 
-          <div data-hero-meta className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div data-hero-meta className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
             <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-accent">
               {role}
             </span>
@@ -116,11 +108,11 @@ export default function Hero({
             </span>
           </div>
 
-          <p data-hero-meta className="mt-5 max-w-[44ch] text-[15px] leading-relaxed text-muted md:text-base">
+          <p data-hero-meta className="mt-4 max-w-[44ch] text-[15px] leading-relaxed text-muted md:text-base">
             {intro}
           </p>
 
-          <ul data-hero-meta className="mt-5 space-y-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#b5b5b5] sm:text-[11px]">
+          <ul data-hero-meta className="mt-4 space-y-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#b5b5b5] sm:text-[11px]">
             {rotating.map((item) => (
               <li key={item} className="flex items-center gap-2">
                 <span className="text-accent">—</span>
@@ -129,21 +121,21 @@ export default function Hero({
             ))}
           </ul>
 
-          <div data-hero-meta className="mt-8 flex flex-wrap items-center gap-3">
-            <Link href="/projects" className="btn btn-accent h-[50px] px-6">
+          <div data-hero-meta className="mt-7 flex flex-wrap items-center gap-3">
+            <Link href="/projects" className="btn btn-accent h-[48px] px-6">
               Explore my work
-              <ArrowRight size={16} aria-hidden />
+              <i className="fa-solid fa-arrow-right text-[12px]" aria-hidden />
             </Link>
-            <Link href="/about" className="btn btn-ghost h-[50px] px-6">
+            <Link href="/about" className="btn btn-ghost h-[48px] px-6">
               About me
             </Link>
-            <a href={site.cvPath} download className="btn h-[50px] px-5 text-muted">
-              <Download size={15} aria-hidden />
+            <a href={site.cvPath} download className="btn h-[48px] px-5 text-muted">
+              <i className="fa-solid fa-download text-[12px]" aria-hidden />
               Download CV
             </a>
           </div>
 
-          <dl data-hero-meta className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-line pt-6">
+          <dl data-hero-meta className="mt-8 grid max-w-md grid-cols-3 gap-4 border-t border-line pt-5">
             {(stats ?? defaultStats).map(({ value, label }) => (
               <div key={label}>
                 <dt className="sr-only">{label}</dt>
@@ -156,24 +148,13 @@ export default function Hero({
           </dl>
         </div>
 
-        {/* Portrait column — the sculpture sits behind and to the left, the
-            photograph gets its own stable frame above it. */}
-        <div className="relative z-0 mx-auto w-full max-w-[640px] lg:mx-0 lg:ml-auto">
-          <div
-            data-hero-scene
-            aria-hidden
-            className="pointer-events-none absolute -left-[14%] top-[26%] hidden w-[82%] opacity-70 lg:block xl:-left-[18%]"
-          >
-            <div className="aspect-square w-full">
-              <HeroScene />
-            </div>
-          </div>
-
-          <div className="relative lg:pl-10">
+        {/* Portrait column — clean, stable, dominant photograph. No 3D orbital. */}
+        <div className="relative z-0 mx-auto w-full max-w-[720px] lg:mx-0 lg:ml-auto">
+          <div className="relative lg:pl-6">
             {/* Outer matte + gold bracket details */}
             <div
               data-hero-frame
-              className="relative border border-line-strong bg-[#080808] p-2 sm:p-3"
+              className="relative border border-accent/40 bg-[#080808] p-2 sm:p-3"
             >
               <span className="pointer-events-none absolute -left-px -top-px z-20 h-8 w-8 border-l-2 border-t-2 border-accent" />
               <span className="pointer-events-none absolute -right-px -top-px z-20 h-8 w-8 border-r-2 border-t-2 border-accent" />
@@ -212,13 +193,13 @@ export default function Hero({
               className="absolute -right-3 bottom-24 z-20 hidden h-11 w-11 items-center justify-center border border-line bg-[#050505]/90 text-ink backdrop-blur transition-colors hover:border-accent/50 sm:flex lg:-right-4"
               aria-label="GitHub profile"
             >
-              <ArrowUpRight size={16} aria-hidden />
+              <i className="fa-brands fa-github text-[15px]" aria-hidden />
             </a>
           </div>
         </div>
       </div>
 
-      <div className="shell mt-14 hidden items-center justify-between border-t border-line pt-5 md:flex">
+      <div className="shell mt-10 hidden items-center justify-between border-t border-line pt-4 md:flex">
         <p className="font-mono text-[9px] uppercase tracking-[0.26em] text-muted">
           Scroll to explore
         </p>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Download, Menu, X } from "lucide-react";
+// Font Awesome icons are loaded globally via @fortawesome/fontawesome-free in the root layout.
 import { site, navLinks } from "@/lib/content";
 
 export default function Navbar() {
@@ -145,7 +145,7 @@ export default function Navbar() {
                 scrolled ? "" : "border-white/15"
               }`}
             >
-              <Download size={13} aria-hidden />
+              <i className="fa-solid fa-download text-[11px]" aria-hidden />
               Download CV
             </a>
             <Link href="/contact" className="btn btn-accent h-[38px] px-4 text-[11px]">
@@ -162,7 +162,7 @@ export default function Navbar() {
             className="ml-auto flex h-10 w-10 items-center justify-center border border-line text-ink transition-colors hover:border-accent/50 lg:hidden"
           >
             <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-            {open ? <X size={17} aria-hidden /> : <Menu size={17} aria-hidden />}
+            {open ? <i className="fa-solid fa-xmark text-[16px]" aria-hidden /> : <i className="fa-solid fa-bars text-[16px]" aria-hidden />}
           </button>
         </div>
       </header>
@@ -209,7 +209,7 @@ export default function Navbar() {
 
             <div className="mt-8 flex flex-col gap-3">
               <a href={site.cvPath} download className="btn btn-ghost w-full">
-                <Download size={15} aria-hidden /> Download CV
+                <i className="fa-solid fa-download text-[13px]" aria-hidden /> Download CV
               </a>
               <Link href="/cv" onClick={() => setOpen(false)} className="btn btn-ghost w-full">
                 <i className="fa-solid fa-file-lines text-[13px]" aria-hidden /> View Online CV

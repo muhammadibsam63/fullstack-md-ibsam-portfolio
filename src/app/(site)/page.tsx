@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, ArrowRight } from "lucide-react";
+// Font Awesome loaded globally.
 import Hero from "@/components/site/Hero";
 import Statement from "@/components/site/Statement";
 import SectionHeader from "@/components/site/SectionHeader";
@@ -62,7 +62,7 @@ export default async function HomePage() {
       <Statement text={content.statement} />
 
       {/* FEATURED WORK */}
-      <section className="relative py-24 md:py-32">
+      <section className="relative py-16 md:py-20">
         <div className="shell">
           <SectionHeader
             eyebrow="Selected work"
@@ -77,13 +77,13 @@ export default async function HomePage() {
             action={
               <Link href="/projects" className="btn btn-ghost h-[46px] px-5 text-[12px]">
                 All projects
-                <ArrowUpRight size={14} aria-hidden />
+                <i className="fa-solid fa-arrow-up-right text-[11px]" aria-hidden />
               </Link>
             }
           />
 
           {lead ? (
-            <Reveal className="mt-14 grid gap-10 lg:grid-cols-[1.25fr_0.75fr]">
+            <Reveal className="mt-8 grid gap-8 lg:grid-cols-[1.3fr_0.7fr]">
               <div data-reveal-item>
                 <Link href={`/projects/${lead.slug}`} aria-label={`${lead.title} case study`}>
                   <ProjectPreview project={lead} priority sizes="(min-width: 1024px) 62vw, 92vw" />
@@ -107,7 +107,7 @@ export default async function HomePage() {
                 <div className="flex flex-wrap gap-3">
                   <Link href={`/projects/${lead.slug}`} className="btn btn-accent h-[44px] px-5 text-[12px]">
                     Read case study
-                    <ArrowRight size={14} aria-hidden />
+                    <i className="fa-solid fa-arrow-right text-[11px]" aria-hidden />
                   </Link>
                   <a
                     href={lead.liveUrl}
@@ -116,14 +116,14 @@ export default async function HomePage() {
                     className="btn btn-ghost h-[44px] px-5 text-[12px]"
                   >
                     Live demo
-                    <ArrowUpRight size={14} aria-hidden />
+                    <i className="fa-solid fa-arrow-up-right text-[11px]" aria-hidden />
                   </a>
                 </div>
               </div>
             </Reveal>
           ) : null}
 
-          <Reveal className="mt-16 grid grid-cols-1 gap-12 border-t border-line pt-12 md:grid-cols-2" delay={80}>
+          <Reveal className="mt-10 grid grid-cols-1 gap-8 border-t border-line pt-8 md:grid-cols-2" delay={80}>
             {rest.map((project, index) => (
               <div key={project.slug} data-reveal-item>
                 <ProjectCard project={project} index={index + 1} />
@@ -134,7 +134,7 @@ export default async function HomePage() {
       </section>
 
       {/* TECHNOLOGY UNIVERSE */}
-      <section className="relative border-y border-line bg-[#070707] py-24 md:py-32">
+      <section className="relative border-y border-line bg-[#070707] py-16 md:py-20">
         <div className="pointer-events-none absolute inset-0 bg-grid-fine opacity-25" />
         <div className="shell relative">
           <SectionHeader
@@ -148,7 +148,26 @@ export default async function HomePage() {
             }
             description="Tools I use to build, connect and ship. The labels stay readable; the constellation is the atmosphere."
           />
-          <Reveal className="mt-14">
+          <Reveal className="mt-10">
+            <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
+              {[
+                ["fa-brands fa-html5", "HTML5"],
+                ["fa-brands fa-css3-alt", "CSS3"],
+                ["fa-brands fa-js", "JavaScript"],
+                ["fa-brands fa-react", "React"],
+                ["fa-brands fa-node-js", "Node.js"],
+                ["fa-brands fa-git-alt", "Git"],
+                ["fa-brands fa-github", "GitHub"],
+                ["fa-brands fa-npm", "npm"],
+              ].map(([icon, label]) => (
+                <li key={label} data-reveal-item className="flex flex-col items-center gap-2 border border-line bg-[#0a0a0a] px-2 py-4 transition-colors hover:border-accent/50">
+                  <i className={`${icon} text-[22px] text-accent`} aria-hidden />
+                  <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-muted">{label}</span>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+          <Reveal className="mt-10">
             <div data-reveal-item>
               <TechOrbit />
             </div>
@@ -157,7 +176,7 @@ export default async function HomePage() {
       </section>
 
       {/* ABOUT PREVIEW */}
-      <section className="py-24 md:py-32">
+      <section className="py-16 md:py-20">
         <div className="shell grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
           <Reveal>
             <div data-reveal-item className="relative">
@@ -199,7 +218,7 @@ export default async function HomePage() {
 
             <div data-reveal-item className="mt-8 grid grid-cols-2 gap-6 border-t border-line pt-6 sm:grid-cols-4">
               {[
-                ["9", "Live projects"],
+                ["11", "Live projects"],
                 ["2", "Hackathons"],
                 ["SMIT", "Training"],
                 ["BSC", "College student"],
@@ -214,7 +233,7 @@ export default async function HomePage() {
             <div data-reveal-item className="mt-8 flex flex-wrap gap-3">
               <Link href="/about" className="btn btn-accent h-[46px] px-5 text-[12px]">
                 More about me
-                <ArrowRight size={14} aria-hidden />
+                <i className="fa-solid fa-arrow-right text-[11px]" aria-hidden />
               </Link>
               <Link href="/contact" className="btn btn-ghost h-[46px] px-5 text-[12px]">
                 Get in touch
@@ -225,7 +244,7 @@ export default async function HomePage() {
       </section>
 
       {/* JOURNEY */}
-      <section className="border-y border-line bg-[#070707] py-24 md:py-32">
+      <section className="border-y border-line bg-[#070707] py-16 md:py-20">
         <div className="shell grid gap-14 lg:grid-cols-[0.9fr_1.1fr]">
           <div>
             <p className="eyebrow">Development journey</p>
@@ -240,7 +259,7 @@ export default async function HomePage() {
             </p>
             <Link href="/experience" className="btn btn-ghost mt-8 h-[46px] px-5 text-[12px]">
               Full experience
-              <ArrowUpRight size={14} aria-hidden />
+              <i className="fa-solid fa-arrow-up-right text-[11px]" aria-hidden />
             </Link>
           </div>
           <Journey items={journey} />
@@ -248,7 +267,7 @@ export default async function HomePage() {
       </section>
 
       {/* WHAT I BUILD */}
-      <section className="py-24 md:py-32">
+      <section className="py-16 md:py-20">
         <div className="shell">
           <SectionHeader
             eyebrow="What I build"
@@ -263,12 +282,12 @@ export default async function HomePage() {
             action={
               <Link href="/services" className="btn btn-ghost h-[46px] px-5 text-[12px]">
                 All services
-                <ArrowUpRight size={14} aria-hidden />
+                <i className="fa-solid fa-arrow-up-right text-[11px]" aria-hidden />
               </Link>
             }
           />
 
-          <div className="mt-14 grid gap-x-10 gap-y-0 sm:grid-cols-2">
+          <div className="mt-8 grid gap-x-10 gap-y-0 sm:grid-cols-2">
             {services.slice(0, 6).map((service, index) => (
               <article
                 key={service.title}
@@ -295,7 +314,7 @@ export default async function HomePage() {
       </section>
 
       {/* HACKATHONS */}
-      <section className="border-y border-line bg-[#0a0a0a] py-16">
+      <section className="border-y border-line bg-[#0a0a0a] py-12">
         <div className="shell flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap items-center gap-x-10 gap-y-4">
             <p className="eyebrow">Hackathon experience</p>
@@ -305,13 +324,13 @@ export default async function HomePage() {
           </div>
           <Link href="/projects/smit-hackathon" className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-accent">
             See MaintainIQ
-            <ArrowUpRight size={14} aria-hidden />
+            <i className="fa-solid fa-arrow-up-right text-[11px]" aria-hidden />
           </Link>
         </div>
       </section>
 
       {/* SKILLS STRIP */}
-      <section className="py-20">
+      <section className="py-12">
         <div className="shell">
           <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
             <p className="eyebrow shrink-0">Ecosystem</p>
@@ -328,13 +347,13 @@ export default async function HomePage() {
           </div>
           <Link href="/skills" className="btn btn-ghost mt-10 h-[46px] px-5 text-[12px]">
             Full skills breakdown
-            <ArrowUpRight size={14} aria-hidden />
+            <i className="fa-solid fa-arrow-up-right text-[11px]" aria-hidden />
           </Link>
         </div>
       </section>
 
       {/* CERTIFICATIONS PREVIEW */}
-      <section className="border-y border-line bg-[#070707] py-24 md:py-32">
+      <section className="border-y border-line bg-[#070707] py-16 md:py-20">
         <div className="shell">
           <SectionHeader
             eyebrow="Learning never stops"
@@ -349,11 +368,11 @@ export default async function HomePage() {
             action={
               <Link href="/certifications" className="btn btn-ghost h-[46px] px-5 text-[12px]">
                 Explore all achievements
-                <ArrowUpRight size={14} aria-hidden />
+                <i className="fa-solid fa-arrow-up-right text-[11px]" aria-hidden />
               </Link>
             }
           />
-          <Reveal className="mt-10 grid gap-6 sm:grid-cols-2">
+          <Reveal className="mt-8 grid gap-5 sm:grid-cols-2">
             {featuredCerts.map((cert) => (
               <div key={cert.id} data-reveal-item className="group border border-line bg-[#0a0a0a]">
                 <div className="relative aspect-[16/10] overflow-hidden border-b border-line bg-[#070707]">
@@ -376,7 +395,7 @@ export default async function HomePage() {
                     </p>
                   ) : null}
                   <Link href="/certifications" className="mt-4 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-accent">
-                    View certificate <ArrowUpRight size={14} aria-hidden />
+                    View certificate <i className="fa-solid fa-arrow-up-right text-[11px]" aria-hidden />
                   </Link>
                 </div>
               </div>
@@ -386,7 +405,7 @@ export default async function HomePage() {
       </section>
 
       {/* FINAL CTA */}
-      <section className="relative overflow-hidden border-t border-line py-24 md:py-32">
+      <section className="relative overflow-hidden border-t border-line py-16 md:py-20">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_50%,rgba(255,214,0,0.10),transparent_55%)]" />
         <div className="shell relative grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
           <div>
@@ -406,7 +425,7 @@ export default async function HomePage() {
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/contact" className="btn btn-accent h-[50px] px-6">
                 Start a conversation
-                <ArrowRight size={16} aria-hidden />
+                <i className="fa-solid fa-arrow-right text-[12px]" aria-hidden />
               </Link>
               <a href={`mailto:${profile.email}`} className="btn btn-ghost h-[50px] px-6">
                 {profile.email}

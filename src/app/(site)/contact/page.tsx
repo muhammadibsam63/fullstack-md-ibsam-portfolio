@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, Github, Instagram, Linkedin, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+// Font Awesome icons are loaded globally; channel icons are referenced by FA class names below.
 import Portrait from "@/components/site/Portrait";
 import ContactForm from "@/components/site/ContactForm";
 import { getProfile, portraitFor, whatsappUrl } from "@/lib/profile";
@@ -17,17 +17,17 @@ export default async function ContactPage() {
   const profile = await getProfile();
 
   const channels = [
-    { label: "Email", value: profile.email, href: `mailto:${profile.email}`, icon: Mail },
-    { label: "Phone", value: profile.phone, href: `tel:${profile.phone}`, icon: Phone },
-    { label: "WhatsApp", value: "Message on WhatsApp", href: whatsappUrl(profile), icon: MessageCircle },
-    { label: "GitHub", value: profile.github.replace(/^https?:\/\//, ""), href: profile.github, icon: Github },
-    { label: "Instagram", value: "Instagram profile", href: profile.instagram, icon: Instagram },
-    { label: "LinkedIn", value: "LinkedIn network", href: profile.linkedin, icon: Linkedin },
+    { label: "Email", value: profile.email, href: `mailto:${profile.email}`, icon: "fa-solid fa-envelope" },
+    { label: "Phone", value: profile.phone, href: `tel:${profile.phone}`, icon: "fa-solid fa-phone" },
+    { label: "WhatsApp", value: "Message on WhatsApp", href: whatsappUrl(profile), icon: "fa-brands fa-whatsapp" },
+    { label: "GitHub", value: profile.github.replace(/^https?:\/\//, ""), href: profile.github, icon: "fa-brands fa-github" },
+    { label: "Instagram", value: "Instagram profile", href: profile.instagram, icon: "fa-brands fa-instagram" },
+    { label: "LinkedIn", value: "LinkedIn network", href: profile.linkedin, icon: "fa-brands fa-linkedin-in" },
   ].filter((channel) => channel.href);
 
   return (
     <>
-      <section className="relative overflow-hidden pb-14 pt-[132px] md:pt-[160px]">
+      <section className="relative overflow-hidden pb-10 pt-[108px] md:pt-[128px]">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-30" />
         <div className="pointer-events-none absolute right-0 top-10 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(255,214,0,0.09),transparent_65%)]" />
         <div className="shell relative">
@@ -44,7 +44,7 @@ export default async function ContactPage() {
         </div>
       </section>
 
-      <section className="pb-24">
+      <section className="pb-16">
         <div className="shell grid gap-14 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20">
           <div>
             <Portrait
@@ -62,7 +62,7 @@ export default async function ContactPage() {
               </div>
             ) : null}
             <div className="mt-8 flex items-start gap-3 border-t border-line pt-6">
-              <MapPin size={15} className="mt-0.5 text-accent" aria-hidden />
+              <i className="fa-solid fa-location-dot mt-0.5 text-accent" aria-hidden />
               <div>
                 <p className="text-[15px] text-ink">{profile.fullName}</p>
                 <p className="mt-1 text-sm text-muted">{profile.location}</p>
@@ -85,7 +85,7 @@ export default async function ContactPage() {
             <div className="mt-14 border-t border-line pt-8">
               <p className="eyebrow">Direct channels</p>
               <ul className="mt-6 grid gap-0 sm:grid-cols-2">
-                {channels.map(({ label, value, href, icon: Icon }) => (
+                {channels.map(({ label, value, href, icon }) => (
                   <li key={label}>
                     <a
                       href={href}
@@ -93,14 +93,14 @@ export default async function ContactPage() {
                       rel={href.startsWith("http") ? "noreferrer noopener" : undefined}
                       className="flex items-start gap-3 border-b border-line py-4"
                     >
-                      <Icon size={15} className="mt-0.5 shrink-0 text-accent" aria-hidden />
+                      <i className={`${icon} mt-0.5 shrink-0 text-accent`} aria-hidden />
                       <span>
                         <span className="block font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
                           {label}
                         </span>
                         <span className="mt-1 flex items-center gap-1.5 break-all text-[13px] text-ink">
                           {value}
-                          {href.startsWith("http") ? <ArrowUpRight size={12} aria-hidden /> : null}
+                          {href.startsWith("http") ? <i className="fa-solid fa-arrow-up-right text-[10px]" aria-hidden /> : null}
                         </span>
                       </span>
                     </a>

@@ -43,7 +43,7 @@ export default function Statement({ text }: { text: string }) {
   }, []);
 
   return (
-    <section ref={root} className="relative border-y border-line bg-[#070707] py-24 md:py-32">
+    <section ref={root} className="relative border-y border-line bg-[#070707] py-16 md:py-20">
       <div className="pointer-events-none absolute inset-0 bg-grid-fine opacity-30" />
       <div className="shell relative">
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
@@ -52,7 +52,7 @@ export default function Statement({ text }: { text: string }) {
             Design, engineering and motion treated as one discipline.
           </p>
         </div>
-        <h2 className="display mt-10 max-w-[20ch] text-[clamp(2.4rem,7vw,6.4rem)] leading-[0.92]">
+        <h2 className="display mt-6 max-w-[18ch] text-[clamp(2.6rem,7vw,6.8rem)] leading-[0.9]">
           {words.map((word, index) => (
             <span key={`${word}-${index}`} data-word className="inline-block text-ink/15">
               {word}

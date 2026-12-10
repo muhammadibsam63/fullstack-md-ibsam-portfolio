@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+// Font Awesome loaded globally.
 import Portrait from "@/components/site/Portrait";
 import Reveal from "@/components/ui/Reveal";
 import { aboutContentDefaults, getContent } from "@/lib/queries";
@@ -45,7 +45,7 @@ export default async function AboutPage() {
 
   return (
     <>
-      <section className="relative overflow-hidden pb-16 pt-[132px] md:pb-24 md:pt-[160px]">
+      <section className="relative overflow-hidden pb-12 pt-[108px] md:pb-16 md:pt-[128px]">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-40" />
         <div className="shell relative">
           <p className="eyebrow">About / 01</p>
@@ -65,7 +65,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section className="pb-24">
+      <section className="pb-16">
         <div className="shell grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <Reveal>
             <div data-reveal-item className="lg:sticky lg:top-28">
@@ -159,11 +159,11 @@ export default async function AboutPage() {
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link href="/contact" className="btn btn-accent h-[46px] px-5 text-[12px]">
                   Get in touch
-                  <ArrowRight size={14} aria-hidden />
+                  <i className="fa-solid fa-arrow-right text-[11px]" aria-hidden />
                 </Link>
                 <a href={site.cvPath} download className="btn btn-ghost h-[46px] px-5 text-[12px]">
                   Download CV
-                  <ArrowUpRight size={14} aria-hidden />
+                  <i className="fa-solid fa-arrow-up-right text-[11px]" aria-hidden />
                 </a>
               </div>
             </div>
@@ -188,7 +188,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section className="border-y border-line bg-[#080808] py-20">
+      <section className="border-y border-line bg-[#080808] py-14">
         <div className="shell">
           <p className="eyebrow">Achievements & learning</p>
           <h2 className="display mt-6 text-[clamp(1.8rem,3.6vw,2.9rem)]">CREDENTIALS &amp; MILESTONES.</h2>
@@ -208,7 +208,7 @@ export default async function AboutPage() {
                   </p>
                 ) : null}
                 <Link href="/certifications" className="mt-3 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-accent">
-                  View <ArrowUpRight size={12} aria-hidden />
+                  View <i className="fa-solid fa-arrow-up-right text-[10px]" aria-hidden />
                 </Link>
               </div>
             ))}
@@ -216,7 +216,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section className="border-y border-line bg-[#080808] py-20">
+      <section className="border-y border-line bg-[#080808] py-14">
         <div className="shell">
           <p className="eyebrow">Profile at a glance</p>
           <dl className="mt-8 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">

@@ -24,7 +24,7 @@ const contact = {
 };
 
 const summary =
-  "Full-stack web developer building responsive, interactive web applications with React, Next.js, Node.js, Express and modern databases. Nine live projects shipped across front-end, e-commerce, 3D and full-stack work. Currently a college student, trained in web development at Saylani Mass IT Training (SMIT), and seeking an internship or entry-level full-stack role.";
+  "Full-stack web developer building responsive, interactive web applications with React, Next.js, Node.js, Express and modern databases. Eleven live projects shipped across front-end, e-commerce, 3D and full-stack work. Currently a college student, trained in web development at Saylani Mass IT Training (SMIT), and seeking an internship or entry-level full-stack role.";
 
 const projects = [
   ["HCM Lite", "React · Authentication · Netlify", "Role-based human capital management login app"],

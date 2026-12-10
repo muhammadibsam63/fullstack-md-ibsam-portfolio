@@ -19,14 +19,14 @@ export default async function LabPage() {
 
   return (
     <>
-      <section className="relative overflow-hidden pb-12 pt-[132px] md:pt-[160px]">
+      <section className="relative overflow-hidden pb-12 pt-[108px] md:pt-[140px]">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-35" />
         <div className="pointer-events-none absolute right-0 top-20 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(255,214,0,0.09),transparent_65%)]" />
         <div className="shell relative">
           <p className="eyebrow">Lab / 07 — Interactive studio</p>
 
           <div className="mt-7 grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
-            <h1 className="display display-lg">
+            <h1 className="display text-[clamp(2.2rem,9vw,4rem)] md:text-[clamp(2.4rem,6vw,5rem)]">
               CREATIVE
               <br />
               <span className="text-accent">LAB.</span>
@@ -65,7 +65,7 @@ export default async function LabPage() {
         </div>
       </section>
 
-      <section className="border-y border-line bg-[#070707] py-20">
+      <section className="border-y border-line bg-[#070707] py-16">
         <div className="shell flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
           <div>
             <p className="eyebrow">From experiment to production</p>

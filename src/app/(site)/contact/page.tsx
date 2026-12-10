@@ -27,12 +27,12 @@ export default async function ContactPage() {
 
   return (
     <>
-      <section className="relative overflow-hidden pb-10 pt-[108px] md:pt-[128px]">
+      <section className="relative overflow-hidden pb-10 pt-[100px] md:pt-[120px]">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-30" />
         <div className="pointer-events-none absolute right-0 top-10 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(255,214,0,0.09),transparent_65%)]" />
         <div className="shell relative">
           <p className="eyebrow">Contact / 06</p>
-          <h1 className="display display-lg mt-7 max-w-[14ch]">
+          <h1 className="display mt-7 text-[clamp(2.2rem,9vw,4rem)] max-w-[14ch] md:text-[clamp(2.4rem,6vw,5rem)]">
             LET&apos;S
             <br />
             <span className="text-accent">TALK.</span>

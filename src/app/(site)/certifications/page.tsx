@@ -27,10 +27,10 @@ export default async function CertificationsPage() {
   ];
 
   return (
-    <div className="py-24 md:py-32">
+    <div className="pt-[108px] pb-16 md:pt-[140px] md:pb-20">
       <div className="shell">
         <p className="eyebrow">Certifications &amp; Achievements</p>
-        <h1 className="display mt-6 text-[clamp(2.4rem,6vw,5rem)]">
+        <h1 className="display mt-6 text-[clamp(2.2rem,8vw,5rem)]">
           CERTIFICATIONS.
           <br />
           <span className="text-accent">PROOF OF PROGRESS.</span>

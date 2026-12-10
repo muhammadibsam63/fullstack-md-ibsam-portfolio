@@ -46,7 +46,7 @@ export default async function ExperiencePage() {
           <p className="eyebrow">Experience / 05 — Career journey</p>
 
           <div className="mt-7 grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
-            <h1 className="display display-lg">
+            <h1 className="display text-[clamp(2.2rem,9vw,4rem)] md:text-[clamp(2.4rem,6vw,5rem)]">
               THE JOURNEY
               <br />
               <span className="text-accent">SO FAR.</span>

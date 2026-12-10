@@ -19,17 +19,17 @@ export default async function Footer() {
       <div className="pointer-events-none absolute -top-40 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,214,0,0.10),transparent_65%)] blur-2xl" />
 
       <div className="shell relative">
-        <div className="border-b border-line py-16 md:py-24">
-          <p className="eyebrow mb-8">Next step</p>
-          <div className="grid gap-10 lg:grid-cols-[1.5fr_auto] lg:items-end">
-            <h2 className="display max-w-3xl text-[clamp(2.3rem,5.6vw,4.9rem)]">
-              LET&apos;S BUILD
-              <br />
-              SOMETHING <span className="text-accent">GREAT.</span>
-            </h2>
-            <Link href="/contact" className="btn btn-accent group h-[54px] self-start px-7 lg:self-end">
+        <div className="border-b border-line py-10 md:py-14">
+          <div className="flex flex-wrap items-end justify-between gap-8">
+            <div>
+              <p className="eyebrow mb-5">Next step</p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted">
+                Open to internship opportunities
+              </p>
+            </div>
+            <Link href="/contact" className="btn btn-ghost group h-[46px] px-5 text-[12px]">
               Start a conversation
-              <i className="fa-solid fa-arrow-up-right text-[13px]" aria-hidden />
+              <i className="fa-solid fa-arrow-up-right text-[12px] transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
             </Link>
           </div>
         </div>

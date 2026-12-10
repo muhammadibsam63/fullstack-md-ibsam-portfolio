@@ -21,13 +21,13 @@ export default async function ProjectsPage() {
 
   return (
     <>
-      <section className="relative overflow-hidden pb-14 pt-[132px] md:pt-[160px]">
+      <section className="relative overflow-hidden pb-12 pt-[108px] md:pt-[140px]">
         <div className="pointer-events-none absolute inset-0 bg-grid opacity-35" />
         <div className="pointer-events-none absolute right-0 top-16 h-[420px] w-[420px] rounded-full bg-[radial-gradient(circle,rgba(255,214,0,0.08),transparent_65%)]" />
         <div className="shell relative">
           <p className="eyebrow">Archive / 02</p>
           <div className="mt-7 grid gap-8 lg:grid-cols-[1.35fr_0.65fr] lg:items-end">
-            <h1 className="display display-lg">
+            <h1 className="display text-[clamp(2.2rem,9vw,4rem)] md:text-[clamp(2.4rem,6vw,5rem)]">
               SELECTED
               <br />
               <span className="text-accent">WORK.</span>
@@ -52,7 +52,7 @@ export default async function ProjectsPage() {
         </div>
       </section>
 
-      <section className="border-y border-line bg-[#070707] py-24 md:py-32">
+      <section className="border-y border-line bg-[#070707] py-16 md:py-24">
         <div className="shell">
           <SectionHeader
             eyebrow="The project universe"
@@ -73,7 +73,7 @@ export default async function ProjectsPage() {
         </div>
       </section>
 
-      <section className="py-24">
+      <section className="py-16">
         <div className="shell flex flex-col items-start justify-between gap-8 border border-line bg-bg-soft p-8 md:flex-row md:items-center md:p-12">
           <div>
             <p className="eyebrow">Next</p>

@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Full-Stack Web Developer in Karachi",
   description:
-    "Portfolio of Muhammad Ibsam — full-stack web developer building React, Next.js and Node.js applications, with nine live projects and interactive case studies.",
+    "Portfolio of Muhammad Ibsam — full-stack web developer building React, Next.js and Node.js applications, with ten live projects and interactive case studies.",
   alternates: { canonical: "/" },
 };
 
@@ -73,7 +73,7 @@ export default async function HomePage() {
                 AND <span className="text-accent">LIVE.</span>
               </>
             }
-            description="Three projects from a set of nine live applications. Each one is documented with its real interface, verified features and actual stack."
+            description="Three projects from a set of ten live applications. Each one is documented with its real interface, verified features and actual stack."
             action={
               <Link href="/projects" className="btn btn-ghost h-[46px] px-5 text-[12px]">
                 All projects
@@ -192,7 +192,7 @@ export default async function HomePage() {
               at college, and trained in web development at Saylani Mass IT Training (SMIT).
             </p>
             <p data-reveal-item className="mt-4 max-w-[58ch] text-[15px] leading-relaxed text-muted">
-              I have built nine live projects and taken part in two hackathons. I am not
+              I have built ten live projects and taken part in two hackathons. I am not
               claiming years of industry experience — I am showing what focused, practical
               building looks like at this stage of my career.
             </p>

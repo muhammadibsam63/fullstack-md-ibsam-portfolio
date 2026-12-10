@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "CV — Muhammad Ibsam, Full-Stack Web Developer",
   description:
-    "Professional CV of Muhammad Ibsam, full-stack web developer in Karachi. Education, technical skills, nine live projects, certifications and internship availability.",
+    "Professional CV of Muhammad Ibsam, full-stack web developer in Karachi. Education, technical skills, ten live projects, certifications and internship availability.",
   alternates: { canonical: "/cv" },
 };
 

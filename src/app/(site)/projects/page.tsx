@@ -10,9 +10,9 @@ import { getProjects } from "@/lib/queries";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Selected Work — Nine Live Projects",
+  title: "Selected Work — Ten Live Projects",
   description:
-    "Nine live web projects by Muhammad Ibsam across full-stack applications, frontend interfaces, 3D experiments, e-commerce and hackathon builds.",
+    "Ten live web projects by Muhammad Ibsam across full-stack applications, frontend interfaces, 3D experiments, e-commerce and hackathon builds.",
   alternates: { canonical: "/projects" },
 };
 
@@ -34,7 +34,7 @@ export default async function ProjectsPage() {
             </h1>
             <div className="lg:pb-3">
               <p className="max-w-[42ch] text-[15px] leading-relaxed text-muted">
-                Nine digital experiences built through experimentation, engineering and
+                Ten digital experiences built through experimentation, engineering and
                 creativity — every one of them live and verifiable.
               </p>
               <div className="mt-6 flex items-center gap-6">
@@ -58,7 +58,7 @@ export default async function ProjectsPage() {
             eyebrow="The project universe"
             title={
               <>
-                NINE PROJECTS.
+                TEN PROJECTS.
                 <br />
                 ONE <span className="text-accent">SYSTEM.</span>
               </>

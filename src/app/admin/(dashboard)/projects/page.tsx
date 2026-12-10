@@ -47,7 +47,7 @@ export default async function AdminProjectsPage() {
       {projects.length === 0 ? (
         <p className="mt-6 border border-line bg-[#080808] p-8 text-sm text-muted">
           No projects yet. Create one, or run <code className="text-accent">bun run db:seed</code>{" "}
-          to load the nine live projects.
+          to load the ten live projects.
         </p>
       ) : (
         <ul className="mt-6 divide-y divide-line border border-line bg-[#080808]">

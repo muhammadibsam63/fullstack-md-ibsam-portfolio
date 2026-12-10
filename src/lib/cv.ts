@@ -22,7 +22,7 @@ export type CvContent = {
 
 export const cvDefaults: CvContent = {
   summary:
-    "Full-stack web developer building responsive, interactive web applications with React, Next.js, Node.js, Express and modern databases. Nine live projects shipped across front-end, e-commerce, 3D and full-stack work. Currently a college student, trained in web development at Saylani Mass IT Training (SMIT), and seeking an internship or entry-level full-stack role.",
+    "Full-stack web developer building responsive, interactive web applications with React, Next.js, Node.js, Express and modern databases. Ten live projects shipped across front-end, e-commerce, 3D and full-stack work. Currently a college student, trained in web development at Saylani Mass IT Training (SMIT), and seeking an internship or entry-level full-stack role.",
   objective:
     "Find an internship or entry-level full-stack role where I can work on production applications, learn from a senior team and keep building in public. I want to grow in React and Next.js engineering while taking on real backend and database work.",
   availability: "Open to internship opportunities",

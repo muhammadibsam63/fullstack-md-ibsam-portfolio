@@ -329,26 +329,65 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* SKILLS STRIP */}
-      <section className="py-12">
-        <div className="shell">
-          <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
-            <p className="eyebrow shrink-0">Ecosystem</p>
-            <div className="grid flex-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-              {skillGroups.slice(0, 4).map((group) => (
-                <div key={group.title}>
-                  <p className="mono-label">{group.title}</p>
-                  <p className="mt-3 text-sm leading-relaxed text-[#cfcfcf]">
-                    {group.items.slice(0, 7).join(" · ")}
-                  </p>
-                </div>
-              ))}
-            </div>
+      {/* TECHNOLOGY ECOSYSTEM */}
+      <section className="relative overflow-hidden border-y border-line bg-[#070707] py-16 md:py-20">
+        <div className="pointer-events-none absolute inset-0 bg-grid-fine opacity-20" />
+        <div className="shell relative">
+          <SectionHeader
+            eyebrow="Technology ecosystem"
+            title={
+              <>
+                THE STACK,
+                <br />
+                <span className="text-accent">MAPPED.</span>
+              </>
+            }
+            description="Five disciplines, forty-plus tools. No proficiency bars — just the real technologies I work with and the projects they ship in."
+            action={
+              <Link href="/skills" className="btn btn-accent h-[46px] px-5 text-[12px]">
+                Full skills breakdown
+                <i className="fa-solid fa-arrow-up-right text-[11px]" aria-hidden />
+              </Link>
+            }
+          />
+
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+            {skillGroups.map((group, index) => {
+              const icons = [
+                "fa-solid fa-code",
+                "fa-solid fa-server",
+                "fa-solid fa-database",
+                "fa-solid fa-link",
+                "fa-solid fa-screwdriver-wrench",
+              ];
+              return (
+                <article
+                  key={group.title}
+                  className="group relative border border-line bg-[#0a0a0a] p-5 transition-colors hover:border-accent/50"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-9 w-9 items-center justify-center border border-line text-accent transition-colors group-hover:border-accent/50">
+                      <i className={icons[index] ?? "fa-solid fa-cube"} aria-hidden />
+                    </span>
+                    <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 font-display text-lg text-ink">{group.title}</h3>
+                  <ul className="mt-4 flex flex-wrap gap-1.5">
+                    {group.items.map((tech) => (
+                      <li
+                        key={tech}
+                        className="border border-line px-2 py-1 font-mono text-[9px] uppercase tracking-[0.1em] text-[#b0b0b0] transition-colors group-hover:border-line-strong"
+                      >
+                        {tech}
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              );
+            })}
           </div>
-          <Link href="/skills" className="btn btn-ghost mt-10 h-[46px] px-5 text-[12px]">
-            Full skills breakdown
-            <i className="fa-solid fa-arrow-up-right text-[11px]" aria-hidden />
-          </Link>
         </div>
       </section>
 

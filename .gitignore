@@ -10,3 +10,9 @@ tmp-*.png
 test_pg*.ts
 test_secret.mjs
 tsconfig.tsbuildinfo
+
+.vercel
+.env*
+
+# Vercel
+.vercel
